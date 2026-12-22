@@ -63,7 +63,7 @@ const Giro = (() => {
     C.append(cv, av, B, mk('button', {className: 'paso volver', textContent: 'Volver a la maqueta', onclick: cerrar}));
     let px = null; cv.onpointerdown = p => { cv.setPointerCapture(p.pointerId); px = p.clientX; e.sola = false; e.vel = 0; };
     cv.onpointermove = p => { if (px === null) return; e.vel = -(p.clientX - px) / cv.clientWidth * d.pasos * .9; e.pos += e.vel; px = p.clientX; }; cv.onpointerup = cv.onpointercancel = () => { px = null; };
-    const cuadro = (k, p, al) => { const L = e.im[k]; if (!L) return; const n = d.pasos, i = L[((Math.round(p) % n) + n) % n]; if (!i) return; const w = cv.width, h = cv.height, s = Math.max(w / i.width, h / i.height); x.globalAlpha = al; x.drawImage(i, (w - i.width * s) / 2, (h - i.height * s) / 2, i.width * s, i.height * s); };
+    const cuadro = (k, p, al) => { const L = e.im[k]; if (!L) return; const n = d.pasos, i = L[((Math.round(p) % n) + n) % n]; if (!i) return; const w = cv.width, h = cv.height, s = Math.min(Math.max(w / i.width, h / i.height), Math.min(w / i.width, h / i.height) * 1.5); x.globalAlpha = al; x.drawImage(i, (w - i.width * s) / 2, (h - i.height * s) / 2, i.width * s, i.height * s); };
     let antes = performance.now(); (function pinta(t) {
       if (!e.vivo) return; const dt = Math.min(50, t - antes) || 16; antes = t; const q = Math.min(2, devicePixelRatio), w = Math.round(cv.clientWidth * q), h = Math.round(cv.clientHeight * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       if (px === null) { e.pos += e.vel; e.vel *= .93; if (e.sola && e.im[e.k]?.every(Boolean)) e.pos += dt * .004; }
