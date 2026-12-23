@@ -29,6 +29,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .marco{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .marco>img,.marco>canvas,.marco>video{position:absolute;inset:0;width:100%;height:100%;display:block}
 .marco.suelto>img,.marco.suelto>canvas,.marco.suelto>video{-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.marco.lleno>img,.marco.lleno>video{-webkit-mask:none;mask:none}
 .marco.planta.suelto>img{-webkit-mask:radial-gradient(closest-side,#000 78%,transparent);mask:radial-gradient(closest-side,#000 78%,transparent)}
 #m-giro canvas{touch-action:pan-y;cursor:grab}#m-giro canvas:active{cursor:grabbing}
 .marco>img{opacity:0;transition:opacity .7s}.marco>img.on{opacity:1}
@@ -70,6 +71,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #portada.fuera{opacity:0;pointer-events:none}
 #portada .texto{position:absolute;z-index:2;left:clamp(22px,4.4vw,64px);bottom:clamp(30px,7vh,68px);right:clamp(22px,4.4vw,64px);transition:opacity .5s,transform .7s var(--sale)}
 #portada::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,12,8,.18),transparent 30%,rgba(8,12,8,.78));transition:opacity .8s;pointer-events:none}
+#portada.espacio{background:#03050a}#portada.espacio::after{background:linear-gradient(transparent 42%,rgba(3,5,10,.5) 68%,rgba(3,5,10,.86))}
 #portada.vuela .texto{opacity:0;transform:translateY(24px);pointer-events:none}#portada.vuela::after{opacity:0}
 #portada h1{font-size:clamp(54px,11.4vw,184px);font-weight:600;letter-spacing:-.062em;line-height:.9;margin-left:-.05em}
 #pie-portada{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-top:clamp(22px,3.6vh,38px)}
@@ -145,6 +147,7 @@ body.comparando #plano,body.comparando #barra{display:none}
  #pie-portada{flex-direction:column;align-items:flex-start}#portada h1{font-size:clamp(54px,17.5vw,130px)}
 }
 @media(max-height:560px){#plano{display:none}}
+@media(max-height:480px) and (orientation:landscape){#portada h1{font-size:min(11.4vw,23vh)}#portada p{font-size:14px;max-width:38ch}#portada.espacio::after{background:linear-gradient(90deg,rgba(3,5,10,.88) 18%,rgba(3,5,10,.5) 46%,transparent 66%)}}   /* celular acostado: el texto a la izquierda, la Tierra a la vista */
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
@@ -170,8 +173,8 @@ body.comparando #plano,body.comparando #barra{display:none}
 <aside class="fijo" id="indice" aria-label="Todos los ambientes" hidden></aside>
 <div id="espera"></div>
 <section id="portada"><div class="marco" data-r="1.7778"></div><div class="texto"><h1></h1><div id="pie-portada"><div><p id="bajada"></p><p id="credito"></p></div><button id="entrar">Entrar a la casa<i></i></button></div></div><button id="saltar" hidden>Saltar</button></section>
-<script src="datos.js?v=my030ibf"></script>
-<script src="visor.js?v=my030ibf"></script>
+<script src="datos.js?v=my0fe6s4"></script>
+<script src="visor.js?v=my0fe6s4"></script>
 <script>
 const D = window.DATOS, $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg', MOM = {dia: 'Día', tarde: 'Atardecer', noche: 'Noche'};
 const TRAZOS = {dia: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', tarde: '<path d="M7.5 16a4.5 4.5 0 0 1 9 0M12 4.5v3M3 16h1.5M19.5 16H21M5.6 9.6l1.1 1.1M18.4 9.6l-1.1 1.1M3 20h18"/>', noche: '<path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/>', izq: '<path d="M19 12H5M11 6l-6 6 6 6"/>', der: '<path d="M5 12h14M13 6l6 6-6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', girar: '<path d="M20 11.5a8 8 0 1 0-2.2 6M20 5v6.5h-6.5"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', lista: '<path d="M4 7h16M4 12h16M4 17h10"/>', cubo: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>', planta: '<path d="M4 4h16v16H4zM4 13h7V4M15 20v-7h5"/>', comparar: '<path d="M4 5h16v14H4zM12 3v18"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>', mano: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'};
@@ -186,7 +189,7 @@ let momento = 'dia', nivel = null, planta = false, sala = null, turno = 0;
 document.title = D.titulo + ' · Maqueta interactiva'; $('volver').append(ic('izq')); $('entrar').querySelector('i').append(ic('der')); $('ayuda').prepend(ic('mano')); $('portada').querySelector('h1').textContent = D.titulo; $('bajada').textContent = D.subtitulo; $('credito').textContent = D.credito || ''; $('credito').hidden = !D.credito;
 
 /* ---- encuadre: cubre la pantalla; si es vertical, deja ver la casa completa y difumina los bordes ---- */
-function encuadrar() { for (const m of document.querySelectorAll('.marco')) { const r = +m.dataset.r, w = innerWidth, h = innerHeight, cub = Math.max(w, h * r), ent = Math.min(w, h * r), a = Math.min(cub, ent * (m.classList.contains('planta') ? 1.06 : 1.7)); m.style.width = a + 'px'; m.style.height = a / r + 'px'; m.classList.toggle('suelto', a < cub - 2); } }
+function encuadrar() { for (const m of document.querySelectorAll('.marco')) { const r = +m.dataset.r, w = innerWidth, h = innerHeight, cub = Math.max(w, h * r), ent = Math.min(w, h * r), a = m.classList.contains('lleno') ? cub : Math.min(cub, ent * (m.classList.contains('planta') ? 1.06 : 1.7)); m.style.width = a + 'px'; m.style.height = a / r + 'px'; m.classList.toggle('suelto', a < cub - 2); } }
 addEventListener('resize', encuadrar);
 
 /* ---- la casa que gira, con etiquetas que siguen a cada lugar ---- */
@@ -332,15 +335,21 @@ addEventListener('keydown', e => {
   if (sala) sala.visores[0]?.tecla(e.key); else if (nivel === casa && /Left|Right/.test(e.key)) giro.girar(e.key === 'ArrowRight' ? 1 : -1);
 });
 
-/* ---- portada: el vuelo termina justo en el primer cuadro de la casa que gira ---- */
+/* ---- portada: el video viene del espacio (o, si el proyecto no lo tiene, desde el bosque) y termina justo en el primer cuadro de la casa que gira ---- */
 (async () => {
-  const P = $('portada'), M = P.querySelector('.marco'), [tipo, uno, dos] = location.hash.slice(1).split('/'); ponerMomento('dia');
+  const P = $('portada'), M = P.querySelector('.marco'), E = D.entrada, [tipo, uno, dos] = location.hash.slice(1).split('/'); ponerMomento('dia');
   const directo = tipo === 'a' ? buscar(uno) : D.niveles.some(n => n.id === tipo) && tipo !== casa.id;
-  irNivel(directo === true ? tipo : casa.id, uno === 'planta'); const base = (directo ? esperar(2500) : Promise.resolve()).then(() => giro.pedir('dia')), resto = () => base.then(() => { for (const k of G.momentos) giro.pedir(k); }).catch(() => {});
-  if (directo) { P.hidden = true; if (tipo === 'a') entrar(directo, {con: pano(buscar(dos)) ? buscar(dos) : null}); resto(); return; }
-  let v = null; M.append(mk('img', {src: D.portada, alt: '', className: 'on'})); if (D.vuelo && !QUIETO) { v = mk('video', {src: D.vuelo, muted: true, playsInline: true, preload: 'auto'}); v.style.opacity = 0; M.append(v); } encuadrar();
-  let ya = false; const fin = async () => { if (ya) return; ya = true; $('saltar').hidden = true; await Promise.race([base.catch(() => {}), esperar(8000)]); P.classList.add('fuera'); await esperar(950); P.hidden = true; M.replaceChildren(); $('casa').focus?.({preventScroll: true}); resto(); };
-  $('entrar').onclick = async () => { P.classList.add('vuela'); if (!v) return fin(); $('saltar').hidden = false; v.onended = v.onerror = fin; v.onplaying = () => { v.style.opacity = 1; }; try { await v.play(); setTimeout(fin, (v.duration || 4) * 1000 + 3000); } catch { fin(); } }; $('saltar').onclick = fin; $('entrar').focus({preventScroll: true});
+  irNivel(directo === true ? tipo : casa.id, uno === 'planta'); const cargarGiro = antes => antes.then(() => giro.pedir('dia')), resto = b => b.then(() => { for (const k of G.momentos) giro.pedir(k); }).catch(() => {});
+  if (directo) { P.hidden = true; if (tipo === 'a') entrar(directo, {con: pano(buscar(dos)) ? buscar(dos) : null}); resto(cargarGiro(esperar(2500))); return; }
+  // en una pantalla vertical la casa no cubre todo el alto: ahí va el video vertical, que llega con la casa a la misma escala
+  const parada = () => { const a = innerHeight * 16 / 9; return Math.max(innerWidth, a) > Math.min(innerWidth, a) * 1.7 + 2; }; let v = null, cual = null, vuela = false, ya = false;
+  const poner = () => { const a = !E ? {portada: D.portada, video: D.vuelo, r: 1.7778} : (parada() && E.vertical) || E.horizontal; if (vuela || a === cual) return; cual = a; M.dataset.r = a.r; M.classList.toggle('lleno', !!E); M.replaceChildren(mk('img', {src: a.portada, alt: '', className: 'on'})); v = null;
+    if (a.video && !QUIETO) { v = mk('video', {src: a.video, muted: true, playsInline: true, preload: 'auto'}); v.style.opacity = 0; M.append(v); } encuadrar(); };
+  if (E) { P.classList.add('espacio'); if (E.credito) { $('credito').hidden = false; $('credito').append(...($('credito').textContent ? [mk('br')] : []), E.credito); } } poner(); addEventListener('resize', poner);
+  const base = cargarGiro(v ? Promise.race([new Promise(ok => { v.oncanplaythrough = ok; }), esperar(5000)]) : Promise.resolve());   // primero el video; las fotos del giro llegan mientras se lee la portada
+  const fin = async () => { if (ya) return; ya = true; $('saltar').hidden = true; await Promise.race([base.catch(() => {}), esperar(8000)]); P.classList.add('fuera'); await esperar(950); P.hidden = true; M.replaceChildren(); removeEventListener('resize', poner); $('casa').focus?.({preventScroll: true}); resto(base); };
+  $('entrar').onclick = async () => { vuela = true; P.classList.add('vuela'); if (!v) return fin(); const u = v; $('saltar').hidden = false; u.onended = u.onerror = fin; u.onplaying = () => { u.style.opacity = 1; }; let quieto = 0, antes = -1; const vigila = setInterval(() => { if (ya) return clearInterval(vigila); quieto = u.currentTime === antes ? quieto + 1 : 0; antes = u.currentTime; if (quieto > 12) { clearInterval(vigila); fin(); } }, 500);   // si la conexión se corta 6 s, entra directo
+    try { await u.play(); } catch { fin(); } }; $('saltar').onclick = fin; $('entrar').focus({preventScroll: true});
 })();
 </script>
 </body>
