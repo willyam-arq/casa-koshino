@@ -1,6 +1,8 @@
 // Visor 360 (WebGL, sin librerías) y giro de la casa por cuadros. La página (index.html) decide qué mostrar y cuándo.
 const mk = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
 const cargar = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
+const lista = async i => { if (!i.complete) await new Promise(ok => { i.addEventListener('load', ok); i.addEventListener('error', ok); }); await Promise.race([i.decode?.().catch(() => {}), new Promise(r => setTimeout(r, 700))]); };   // foto bajada y lista para dibujar; el límite es porque decode() se queda esperando si la ventana está tapada
+let bajando360 = 0; const con360 = src => { bajando360++; return cargar(src).finally(() => { bajando360--; }); };   // mientras baja una vista 360, las fotos del giro esperan
 const RAD = Math.PI / 180, QUIETO = matchMedia('(prefers-reduced-motion:reduce)').matches, tope = (a, x, b) => Math.max(a, Math.min(b, x));
 
 /* Una vista 360. Rumbos en grados del plano (0 = este, 90 = norte): dos visores con el mismo rumbo miran hacia el mismo lado de la casa. */
@@ -17,7 +19,7 @@ const Visor = (() => {
     gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const P = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(P); gl.vertexAttribPointer(P, 2, gl.FLOAT, false, 0, 0);
     const U = Object.fromEntries('a b m g t k r'.split(' ').map(n => [n, gl.getUniformLocation(pr, n)])), max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const e = {giro: rumbo === null ? 0 : m.rumbo - rumbo, alto, cono: 78, meta: +noche, mezcla: +noche, vivo: true, sola: ocioso && !QUIETO, lista: 0, vg: 0, va: 0};
-    const tex = (n, src) => cargar(src).then(i => {
+    const tex = (n, src) => con360(src).then(i => {
       if (!e.vivo) return; let f = i; if (i.width > max) { f = mk('canvas', {width: max, height: max / 2}); f.getContext('2d').drawImage(i, 0, 0, max, max / 2); }
       gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f);
       for (const [k, w] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, w);
@@ -52,19 +54,25 @@ const Visor = (() => {
   return {crear};
 })();
 
-/* La casa girando sobre un lienzo 16:9. alGirar(paso) avisa cada vez que cambia el cuadro, para mover las etiquetas. */
-function Giro(cv, d, {momento, alGirar, avance}) {
+/* La casa girando sobre un lienzo 16:9. alGirar(paso) avisa cada vez que cambia la foto dibujada, para mover las etiquetas. libre() dice si puede usar la conexión: mientras baja el video de entrada, espera. */
+function Giro(cv, d, {momento, alGirar, avance, libre = () => true}) {
   const x = cv.getContext('2d'), n = d.pasos, im = {}, e = {pos: 0, vel: 0, k: momento, otro: null, f: 1, sola: false, visible: true, ult: -1}; let px = null;
-  const pedir = k => { if (!im[k]) { let c = 0; im[k] = Array(n).fill(null); im[k].pend = Promise.all(im[k].map((_, i) => cargar(`giro/${k}_${String(i).padStart(2, '0')}.jpg`).then(async q => { await q.decode?.().catch(() => {}); im[k][i] = q; avance?.(k, ++c / n); }))); } return im[k].pend; };
-  const paso = () => ((Math.round(e.pos) % n) + n) % n;
-  const pon = (k, al) => { const L = im[k]; if (!L) return; let i = L[paso()]; if (!i) i = L.find(Boolean); if (!i) return; x.globalAlpha = al; x.drawImage(i, 0, 0, cv.width, cv.height); };
+  const pausa = ms => new Promise(r => setTimeout(r, ms)), paso = () => ((Math.round(e.pos) % n) + n) % n;
+  // cada momento del día: primero la foto que se está viendo y después las demás de grueso a fino (cada 24, 12, 6...), así la casa ya gira mientras llegan. Si una falla, reintenta
+  const tanda = k => im[k] ||= (() => {
+    const L = Array(n).fill(null), p = [], cola = new Set(); for (let j = n; j >= 1; j >>= 1) for (let i = 0; i < n; i += j) cola.add(i); let c = 0, todas;
+    L.uno = i => { cola.delete(i); return p[i] ||= (async () => { for (let v = 1; v < 5; v++) try { const q = await cargar(`giro/${k}_${String(i).padStart(2, '0')}.jpg`); await lista(q); L[i] = q; avance?.(k, ++c / n); return; } catch { if (v < 4) await pausa(1500 * v); } })(); };
+    L.todas = () => todas ||= Promise.race([L.uno(paso()), pausa(2500)]).then(() => Promise.all(Array.from({length: 6}, async () => { while (cola.size) { if (libre() && !bajando360) await L.uno(cola.values().next().value); else await pausa(200); } }))).then(() => { L.fin = true; });
+    return L; })();
+  const cerca = k => { const L = im[k], s = paso(); if (L) for (let j = 0; j <= n >> 1; j++) { const a = (s + j) % n, b = (s - j + n) % n; if (L[a]) return a; if (L[b]) return b; } return -1; };   // la foto ya cargada más próxima al giro actual
+  const pon = (k, al) => { const i = cerca(k); if (i < 0) return; x.globalAlpha = al; x.drawImage(im[k][i], 0, 0, cv.width, cv.height); };
   cv.onpointerdown = p => { cv.setPointerCapture(p.pointerId); px = p.clientX; e.sola = false; e.vel = 0; };
   cv.onpointermove = p => { if (px === null) return; e.vel = -(p.clientX - px) / innerWidth * n * .8; e.pos += e.vel; px = p.clientX; }; cv.onpointerup = cv.onpointercancel = () => { px = null; };
   let antes = performance.now(); (function pinta(t) {
     const dt = Math.min(50, t - antes) || 16; antes = t; requestAnimationFrame(pinta); if (!e.visible) return;
     const q = Math.min(2, devicePixelRatio), w = Math.min(1600, Math.round(cv.clientWidth * q)), h = Math.round(w * 9 / 16); if (w && cv.width !== w) { cv.width = w; cv.height = h; }
-    if (px === null) { e.pos += e.vel; e.vel *= .93; if (e.sola && im[e.k]?.every(Boolean)) e.pos += dt * .0022; }
-    e.f = Math.min(1, e.f + dt / 1100); if (e.f < 1 && e.otro) pon(e.otro, 1); pon(e.k, e.f); const s = paso(); if (s !== e.ult) { e.ult = s; alGirar(s); }
+    if (px === null) { e.pos += e.vel; e.vel *= .93; if (e.sola && im[e.k]?.fin) e.pos += dt * .0022; }
+    e.f = Math.min(1, e.f + dt / 1100); if (e.f < 1 && e.otro) pon(e.otro, 1); pon(e.k, e.f); const c = cerca(e.k), s = c < 0 ? paso() : c; if (s !== e.ult) { e.ult = s; alGirar(s); }
   })(antes);
-  return {pedir, momento: k => pedir(k).then(() => { if (e.k !== k) { e.otro = e.k; e.k = k; e.f = 0; } }), girar: v => { e.sola = false; e.pos = Math.round(e.pos) + v; }, sola: v => { e.sola = v && !QUIETO; }, visible: v => { e.visible = v; }, volverAlInicio: () => { e.pos = 0; e.vel = 0; }, alInicio(ms) { e.sola = false; e.vel = 0; const a = ((e.pos % n) + n) % n, d = a > n / 2 ? a - n : a; if (Math.abs(d) < .5) { e.pos = 0; return Promise.resolve(); } const t0 = performance.now(), T = ms * Math.max(.45, Math.abs(d) / (n / 2)); return new Promise(ok => { const p = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / T); e.pos = d * (1 - u * u * (3 - 2 * u)); if (u === 1) { clearInterval(p); ok(); } }, 12); }); }, estado: () => ({pos: e.pos, k: e.k, listas: Object.fromEntries(Object.entries(im).map(([k, l]) => [k, l.filter(Boolean).length]))})};
+  return {pedir: k => tanda(k).todas(), foto: () => tanda(e.k).uno(paso()), avisa: () => { e.ult = -1; }, momento: k => { const L = tanda(k); e.pide = k; L.todas(); return L.uno(paso()).then(() => { if (e.pide === k && e.k !== k) { e.otro = e.k; e.k = k; e.f = 0; } }); }, girar: v => { e.sola = false; e.pos = Math.round(e.pos) + v; }, sola: v => { e.sola = v && !QUIETO; }, visible: v => { e.visible = v; }, volverAlInicio: () => { e.pos = 0; e.vel = 0; }, alInicio(ms) { e.sola = false; e.vel = 0; const a = ((e.pos % n) + n) % n, d = a > n / 2 ? a - n : a; if (Math.abs(d) < .5) { e.pos = 0; return Promise.resolve(); } const t0 = performance.now(), T = ms * Math.max(.45, Math.abs(d) / (n / 2)); return new Promise(ok => { const p = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / T); e.pos = d * (1 - u * u * (3 - 2 * u)); if (u === 1) { clearInterval(p); ok(); } }, 12); }); }, estado: () => ({pos: e.pos, k: e.k, listas: Object.fromEntries(Object.entries(im).map(([k, l]) => [k, l.filter(Boolean).length]))})};
 }

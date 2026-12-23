@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Casa Koshino · Maqueta interactiva</title>
+<script>if (!location.hash || location.hash === '#casa') document.head.append(Object.assign(document.createElement('link'), {rel: 'preload', as: 'image', fetchPriority: 'high', href: innerHeight * 16 / 9 > innerWidth * 1.7 + 2 ? 'img/entrada_v.jpg' : 'img/entrada.jpg'}));</script>
 <meta name="description" content="Tadao Ando · Ashiya, Japón · 1981–1984. Análisis y modelado BIM en Archicad.">
 <meta property="og:title" content="Casa Koshino · Maqueta interactiva">
 <meta property="og:description" content="Tadao Ando · Ashiya, Japón · 1981–1984. Análisis y modelado BIM en Archicad.">
@@ -78,7 +79,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #portada p{max-width:44ch;font-size:16px;line-height:1.5;color:rgba(255,255,255,.9)}
 #entrar{display:flex;align-items:center;gap:16px;height:60px;padding:0 8px 0 28px;border-radius:30px;background:#fff;color:#141716;font-size:16px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;flex:none}
 #entrar i{display:grid;place-content:center;width:44px;height:44px;border-radius:50%;background:#141716;color:#fff;transition:transform .35s var(--sale)}#entrar:hover i{transform:translateX(3px)}
-#saltar{position:absolute;right:var(--m);bottom:var(--m);z-index:3;height:44px;padding:0 20px;border-radius:22px;font-weight:550}#saltar:hover{background:#fff;color:var(--ont)}
+#saltar{position:absolute;right:var(--m);bottom:var(--m);z-index:3;height:44px;padding:0 20px;border-radius:22px;font-weight:550}#saltar:hover{background:#fff;color:var(--ont)}#saltar.espera::before{content:'';display:inline-block;width:13px;height:13px;margin:0 9px -2px -4px;border-radius:50%;border:2px solid;border-right-color:transparent;animation:vuelta .8s linear infinite}
 #credito{margin-top:8px!important;font-size:13px!important;color:rgba(255,255,255,.75)!important}
 /* ambiente */
 #sala{position:fixed;inset:0;z-index:25;pointer-events:none}
@@ -129,6 +130,7 @@ dl>div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border
 body.dentro #titulo,body.dentro #niveles,body.dentro #vista,body.dentro #ayuda{display:none}
 body.dentro #momentos{z-index:30}
 body.comparando #plano,body.comparando #barra{display:none}
+@media(min-width:1081px) and (max-width:1340px){#niveles{left:var(--m);transform:none}}@media(max-width:340px){#ayuda{display:none!important}}
 @media(max-width:1080px){#barra{left:var(--m);transform:none}#vista span{display:none}#vista button{padding:0 11px}}
 @media(max-width:820px){
  :root{--m:14px}
@@ -173,8 +175,8 @@ body.comparando #plano,body.comparando #barra{display:none}
 <aside class="fijo" id="indice" aria-label="Todos los ambientes" hidden></aside>
 <div id="espera"></div>
 <section id="portada"><div class="marco" data-r="1.7778"></div><div class="texto"><h1></h1><div id="pie-portada"><div><p id="bajada"></p><p id="credito"></p></div><button id="entrar">Entrar a la casa<i></i></button></div></div><button id="saltar" hidden>Saltar</button></section>
-<script src="datos.js?v=my0fe6s4"></script>
-<script src="visor.js?v=my0fe6s4"></script>
+<script src="datos.js?v=my0g2q56"></script>
+<script src="visor.js?v=my0g2q56"></script>
 <script>
 const D = window.DATOS, $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg', MOM = {dia: 'Día', tarde: 'Atardecer', noche: 'Noche'};
 const TRAZOS = {dia: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', tarde: '<path d="M7.5 16a4.5 4.5 0 0 1 9 0M12 4.5v3M3 16h1.5M19.5 16H21M5.6 9.6l1.1 1.1M18.4 9.6l-1.1 1.1M3 20h18"/>', noche: '<path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/>', izq: '<path d="M19 12H5M11 6l-6 6 6 6"/>', der: '<path d="M5 12h14M13 6l6 6-6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', girar: '<path d="M20 11.5a8 8 0 1 0-2.2 6M20 5v6.5h-6.5"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', lista: '<path d="M4 7h16M4 12h16M4 17h10"/>', cubo: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>', planta: '<path d="M4 4h16v16H4zM4 13h7V4M15 20v-7h5"/>', comparar: '<path d="M4 5h16v14H4zM12 3v18"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>', mano: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'};
@@ -206,8 +208,9 @@ function ubicarHitos(paso) {
   for (const q of L) { const x0 = tope(8 - ox, q.x - 17, innerWidth - 8 - q.h.w - ox); let t = innerWidth < 820 ? 30 : 44; while (t < 260 && puestos.some(c => x0 < c[1] + 8 && x0 + q.h.w > c[0] - 8 && Math.abs(q.y - t - c[2]) < 42)) t += 14; puestos.push([x0, x0 + q.h.w, q.y - t]);
     q.h.e.style.transform = `translate(${q.x}px,${q.y}px)`; q.h.e.style.setProperty('--t', t + 'px'); q.h.b.style.left = x0 - q.x + 'px'; q.h.e.style.opacity = +(q.x + ox > 4 && q.x + ox < innerWidth - 4 && q.y + oy > 60); }
 }
-const giro = Giro($('casa'), G, {momento: 'dia', alGirar: s => ubicarHitos(s)});
-addEventListener('resize', () => { for (const h of hitos) h.w = 0; ubicarHitos(((Math.round(giro.estado().pos) % G.pasos) + G.pasos) % G.pasos); });
+let puerta = () => false;   // las fotos del giro esperan hasta que la entrada ya no necesite la conexión
+const giro = Giro($('casa'), G, {momento: 'dia', alGirar: s => ubicarHitos(s), libre: () => puerta()});
+addEventListener('resize', () => { for (const h of hitos) h.w = 0; giro.avisa(); });
 document.fonts?.ready.then(() => dispatchEvent(new Event('resize')));   // al llegar la letra cambian los anchos
 $('casa').addEventListener('pointerdown', () => { $('ayuda').style.opacity = 0; });
 
@@ -250,7 +253,7 @@ function irNivel(id, enPlanta = planta, sinFantasma = false) {
     pintarNivel(); listo = M.querySelector('img.on')?.decode().catch(() => {});
   }
   if (F) Promise.race([listo, esperar(4000)]).then(() => acaba(F.animate([{opacity: 1}, {opacity: 0}], {duration: 1100, easing: 'ease-in-out', fill: 'forwards'}), 1100)).then(() => F.remove());
-  encuadrar(); if (esCasa) { for (const h of hitos) h.w = 0; ubicarHitos(((Math.round(giro.estado().pos) % G.pasos) + G.pasos) % G.pasos); }
+  encuadrar(); if (esCasa) { for (const h of hitos) h.w = 0; giro.avisa(); }
 }
 
 /* ---- cambio de vista: 'avanzar' (la cámara entra hacia donde tocaste), 'circulo' (se abre desde ese punto) o 'fundido' ---- */
@@ -339,16 +342,18 @@ addEventListener('keydown', e => {
 (async () => {
   const P = $('portada'), M = P.querySelector('.marco'), E = D.entrada, [tipo, uno, dos] = location.hash.slice(1).split('/'); ponerMomento('dia');
   const directo = tipo === 'a' ? buscar(uno) : D.niveles.some(n => n.id === tipo) && tipo !== casa.id;
-  irNivel(directo === true ? tipo : casa.id, uno === 'planta'); const cargarGiro = antes => antes.then(() => giro.pedir('dia')), resto = b => b.then(() => { for (const k of G.momentos) giro.pedir(k); }).catch(() => {});
-  if (directo) { P.hidden = true; if (tipo === 'a') entrar(directo, {con: pano(buscar(dos)) ? buscar(dos) : null}); resto(cargarGiro(esperar(2500))); return; }
+  irNivel(directo === true ? tipo : casa.id, uno === 'planta'); const resto = async () => { puerta = () => true; for (const k of G.momentos) await giro.pedir(k); };
+  if (directo) { P.hidden = true; if (tipo === 'a') entrar(directo, {con: pano(buscar(dos)) ? buscar(dos) : null}); esperar(2500).then(resto); return; }
   // en una pantalla vertical la casa no cubre todo el alto: ahí va el video vertical, que llega con la casa a la misma escala
-  const parada = () => { const a = innerHeight * 16 / 9; return Math.max(innerWidth, a) > Math.min(innerWidth, a) * 1.7 + 2; }; let v = null, cual = null, vuela = false, ya = false;
-  const poner = () => { const a = !E ? {portada: D.portada, video: D.vuelo, r: 1.7778} : (parada() && E.vertical) || E.horizontal; if (vuela || a === cual) return; cual = a; M.dataset.r = a.r; M.classList.toggle('lleno', !!E); M.replaceChildren(mk('img', {src: a.portada, alt: '', className: 'on'})); v = null;
-    if (a.video && !QUIETO) { v = mk('video', {src: a.video, muted: true, playsInline: true, preload: 'auto'}); v.style.opacity = 0; M.append(v); } encuadrar(); };
+  const parada = () => innerHeight * 16 / 9 > innerWidth * 1.7 + 2; let v = null, cual = null, vuela = false, ya = false;
+  const poner = () => { const a = !E ? {portada: D.portada, video: D.vuelo, r: 1.7778} : (parada() && E.vertical) || E.horizontal; if (vuela || a === cual) return; cual = a; M.dataset.r = a.r; M.classList.toggle('lleno', !!E); const i = mk('img', {fetchPriority: 'high', src: a.portada, alt: ''}); if (v) { v.removeAttribute('src'); v.load(); } M.replaceChildren(i); v = null;
+    if (a.video && !QUIETO) { v = mk('video', {muted: true, playsInline: true, preload: 'auto'}); v.style.opacity = 0; v.dataset.src = a.video; M.append(v); } encuadrar();
+    const u = v; lista(i).then(() => { i.className = 'on'; if (u && !u.src) u.src = a.video; }); };   // primero la foto entera, con un fundido; el video baja después y no le quita velocidad
   if (E) { P.classList.add('espacio'); if (E.credito) { $('credito').hidden = false; $('credito').append(...($('credito').textContent ? [mk('br')] : []), E.credito); } } poner(); addEventListener('resize', poner);
-  const base = cargarGiro(v ? Promise.race([new Promise(ok => { v.oncanplaythrough = ok; }), esperar(5000)]) : Promise.resolve());   // primero el video; las fotos del giro llegan mientras se lee la portada
-  const fin = async () => { if (ya) return; ya = true; $('saltar').hidden = true; await Promise.race([base.catch(() => {}), esperar(8000)]); P.classList.add('fuera'); await esperar(950); P.hidden = true; M.replaceChildren(); removeEventListener('resize', poner); $('casa').focus?.({preventScroll: true}); resto(base); };
-  $('entrar').onclick = async () => { vuela = true; P.classList.add('vuela'); if (!v) return fin(); const u = v; $('saltar').hidden = false; u.onended = u.onerror = fin; u.onplaying = () => { u.style.opacity = 1; }; let quieto = 0, antes = -1; const vigila = setInterval(() => { if (ya) return clearInterval(vigila); quieto = u.currentTime === antes ? quieto + 1 : 0; antes = u.currentTime; if (quieto > 12) { clearInterval(vigila); fin(); } }, 500);   // si la conexión se corta 6 s, entra directo
+  // orden de bajada: la foto de la portada, la primera foto de la casa, el video y, cuando el video ya está entero (o el navegador lo deja para después), las demás fotos del giro
+  const entero = u => u.buffered.length && u.buffered.end(u.buffered.length - 1) >= u.duration - .15; puerta = () => ya || !v || !!v.error || entero(v) || (!vuela && !!v.src && v.networkState === 1);
+  const fin = async () => { if (ya) return; ya = true; $('saltar').hidden = true; await Promise.race([giro.foto(), esperar(8000)]); P.classList.add('fuera'); await esperar(950); P.hidden = true; M.replaceChildren(); removeEventListener('resize', poner); $('casa').focus?.({preventScroll: true}); resto(); };
+  $('entrar').onclick = async () => { vuela = true; P.classList.add('vuela'); if (!v) return fin(); const u = v; if (!u.src) u.src = u.dataset.src; $('saltar').hidden = false; u.onended = u.onerror = fin; u.onplaying = () => { u.style.opacity = 1; }; let quieto = 0, antes = -1; const vigila = setInterval(() => { if (ya) return clearInterval(vigila); quieto = u.currentTime === antes ? quieto + 1 : 0; antes = u.currentTime; $('saltar').classList.toggle('espera', quieto > 1); if (quieto > 12) { clearInterval(vigila); fin(); } }, 500);   // si la conexión se corta 6 s, entra directo
     try { await u.play(); } catch { fin(); } }; $('saltar').onclick = fin; $('entrar').focus({preventScroll: true});
 })();
 </script>
