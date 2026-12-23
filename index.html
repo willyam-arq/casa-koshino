@@ -2,175 +2,346 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Casa Koshino · Maqueta interactiva</title>
 <meta name="description" content="Tadao Ando · Ashiya, Japón · 1981–1984. Análisis y modelado BIM en Archicad.">
 <meta property="og:title" content="Casa Koshino · Maqueta interactiva">
 <meta property="og:description" content="Tadao Ando · Ashiya, Japón · 1981–1984. Análisis y modelado BIM en Archicad.">
 <meta property="og:url" content="https://willyam-arq.github.io/casa-koshino/">
-<meta property="og:image" content="https://willyam-arq.github.io/casa-koshino/img/nivel_casa.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 11 8 7l7 4-7 4zM1 6l7-4 7 4-7 4z' fill='%23c9955a'/></svg>">
+<meta property="og:image" content="https://willyam-arq.github.io/casa-koshino/img/portada.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M0 0h16v16H0z' fill='%23838580'/><path d='M7 0h2v16H7z' fill='%23fff3d6'/></svg>">
 <style>
-:root{--tinta:#f1efea;--suave:#b9b5ac;--fondo:#161615;--placa:rgba(22,22,21,.84);--linea:rgba(241,239,234,.2);--roble:#dba567;--fuente:"Poppins","Century Gothic","Segoe UI",system-ui,sans-serif}
+@font-face{font-family:"Inter";src:url(letra/Inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--vidrio:rgba(17,20,19,.64);--borde:rgba(255,255,255,.17);--tinta:#fff;--suave:rgba(255,255,255,.72);--linea:rgba(255,255,255,.13);--fondo:#5d6b45;--luz:#ffe2ac;--on:#fff;--ont:#141716;--letra:"Inter","Helvetica Neue",system-ui,sans-serif;--m:24px;--sale:cubic-bezier(.2,.8,.2,1)}
+body[data-m=tarde]{--fondo:#4a4630}
+body[data-m=noche]{--fondo:#070b0a;--vidrio:rgba(26,31,32,.62)}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--fondo);color:var(--tinta);font:15px/1.5 var(--fuente);overflow:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--roble);outline-offset:2px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--fondo);color:var(--tinta);font:450 14px/1.45 var(--letra);font-feature-settings:"cv11","ss03","calt";-webkit-font-smoothing:antialiased;transition:background .9s}
+button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px rgba(0,0,0,.55)}
 [hidden]{display:none!important}
-#escena{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
-#lienzo{position:relative;width:max(100vw,177.78vh);height:max(100vh,56.25vw);left:50%;top:50%;transform:translate(-50%,-50%)}
-#lienzo img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
-#lienzo img.activa{opacity:1}
-#lienzo svg{position:absolute;inset:0;width:100%;height:100%}
-#lienzo polygon{fill:transparent;stroke:transparent;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s,stroke .2s}
-#lienzo polygon.sobre{fill:rgba(219,165,103,.38);stroke:var(--roble)}
-.marca{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:4px 10px;min-height:28px;background:var(--placa);border:1px solid var(--linea);border-radius:3px;font-size:12.5px;white-space:nowrap;transition:background .2s,color .2s}
-.marca i{width:7px;height:7px;border-radius:50%;background:var(--roble);flex:none}
-.marca.vacia i{background:none;border:1px solid var(--suave)}
-.marca:hover,.marca.sobre{background:var(--roble);color:#1b1610;z-index:3}
-.marca:hover i,.marca.sobre i{background:#1b1610;border-color:#1b1610}
-.marca small{display:none;font-size:11.5px}
-.marca:hover small,.marca.sobre small{display:inline}
-.marca.corta b{display:none}
-.marca.corta:hover b,.marca.corta.sobre b{display:inline}
-.marca b{font-weight:500}
-header{position:absolute;left:28px;top:24px;max-width:340px;text-shadow:0 1px 10px rgba(0,0,0,.7);pointer-events:none}
-h1{font-size:30px;font-weight:600;line-height:1.1}
-header p{margin-top:6px;font-size:14px}
-#niveles{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:218px;background:var(--placa);border:1px solid var(--linea);border-radius:4px;overflow:hidden}
-#niveles button{display:block;width:100%;text-align:left;padding:13px 16px;border-left:3px solid transparent}
-#niveles button+button{border-top:1px solid var(--linea)}
-#niveles button:hover{background:rgba(241,239,234,.09)}
-#niveles button[aria-pressed=true]{border-left-color:var(--roble);background:rgba(241,239,234,.12)}
-#niveles small{display:block;color:var(--suave);font-size:12px;line-height:1.4}
-footer{position:absolute;left:28px;bottom:20px;max-width:560px;font-size:12.5px;text-shadow:0 1px 8px #000;pointer-events:none}
-#ficha{position:absolute;inset:0;background:var(--fondo);display:grid;grid-template-columns:1fr 320px;z-index:10}
-#medio{position:relative;min-width:0;min-height:0;background:#0d0d0d}
-#medio img,#medio video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#medio canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#medio canvas:active{cursor:grabbing}
-.salto{position:absolute;left:0;top:0;padding:7px 13px;min-height:34px;background:var(--placa);border:1px solid var(--roble);border-radius:3px;font-size:13px;white-space:nowrap}
-.salto:hover{background:var(--roble);color:#1b1610}
-.barra{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;background:var(--placa);border:1px solid var(--linea);border-radius:4px;overflow:hidden;z-index:4}
-.barra button{padding:9px 15px;min-height:40px;font-size:13.5px;white-space:nowrap}
-.barra button+button{border-left:1px solid var(--linea)}
-.barra button:hover{background:rgba(241,239,234,.12)}
-.barra button[aria-pressed=true]{background:var(--roble);color:#1b1610}
-#giro{position:absolute;inset:0;background:var(--fondo);z-index:5}
-#giro canvas,#giro video{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#giro video{object-fit:contain;cursor:auto;background:#0d0d0d}
-#giro canvas:active{cursor:grabbing}
-#giro .volver{position:absolute;right:24px;top:24px;background:var(--placa)}
-#giro .aviso{position:absolute;left:28px;top:24px;text-shadow:0 1px 8px #000;pointer-events:none;font-size:14px}
-#niveles .girar{background:var(--roble);color:#1b1610}#niveles .girar:hover{background:#e8b87b}#niveles .girar small{color:#4a3a22}
-#nada{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--suave);padding:24px}
-#datos{padding:28px 24px;display:flex;flex-direction:column;gap:20px;overflow:auto;border-left:1px solid var(--linea)}
-#datos h2{font-size:25px;font-weight:600;line-height:1.15;text-wrap:balance}
-#datos dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:14px}
-dt{color:var(--suave)} dd{font-variant-numeric:tabular-nums}
-#modos{display:flex;flex-wrap:wrap;gap:8px}
-#modos button,.paso{border:1px solid var(--linea);border-radius:3px;padding:8px 13px;min-height:38px;font-size:13.5px}
-#modos button:hover,.paso:hover{border-color:var(--roble)}
-#modos button[aria-pressed=true]{background:var(--roble);border-color:var(--roble);color:#1b1610}
-#plano{width:100%;max-height:230px}
-#plano polygon{fill:rgba(241,239,234,.1);stroke:var(--suave);stroke-width:.06}
-#plano polygon.aqui{fill:var(--roble)}
-#pasos{display:flex;gap:8px;margin-top:auto}
-#pasos .paso{flex:1}
-#cerrar{align-self:flex-start}
+h1,h2{font-weight:550;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vidrio,.losa,.hito button,.cota,.paso360 span,.rotulo,#plano,#ficha,#indice,.redondo,#saltar{background:var(--vidrio);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px var(--borde),0 8px 30px rgba(0,0,0,.18)}
+/* escenario: un marco con la proporción de la imagen; las etiquetas van en % y no se despegan */
+#escena{position:fixed;inset:0;overflow:hidden}
+.marco{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.marco>img,.marco>canvas,.marco>video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.marco.suelto>img,.marco.suelto>canvas,.marco.suelto>video{-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.marco.planta.suelto>img{-webkit-mask:radial-gradient(closest-side,#000 78%,transparent);mask:radial-gradient(closest-side,#000 78%,transparent)}
+#m-giro canvas{touch-action:pan-y;cursor:grab}#m-giro canvas:active{cursor:grabbing}
+.marco>img{opacity:0;transition:opacity .7s}.marco>img.on{opacity:1}
+.marco svg{position:absolute;inset:0;width:100%;height:100%}
+.marco polygon{fill:transparent;stroke:transparent;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s,stroke .2s}
+.marco polygon.sobre{fill:rgba(255,255,255,.34);stroke:#fff}
+.velo{position:fixed;left:0;right:0;top:0;height:190px;background:linear-gradient(rgba(8,11,9,.58),rgba(8,11,9,.24) 55%,transparent);pointer-events:none;z-index:15}
+#cuadro .velo{z-index:26}#escena~.velo{height:300px;background:radial-gradient(ellipse 46% 100% at 0 0,rgba(8,11,9,.66),transparent)}
+/* etiquetas */
+.hito{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .3s}
+.hito button{position:absolute;left:0;bottom:var(--t,56px);padding:0 15px;height:34px;border-radius:17px;white-space:nowrap;font-size:13px;font-weight:550;letter-spacing:-.005em;transition:bottom .35s var(--sale),background .2s,color .2s}
+.hito::before{content:"";position:absolute;left:-.5px;bottom:5px;width:1px;height:calc(var(--t,56px) - 5px);background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.3));transition:height .35s var(--sale)}
+.hito::after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.4)}
+.hito button:hover,.cota:hover,.cota.sobre{background:var(--on);color:var(--ont)}
+.cota{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;height:28px;min-width:28px;padding:0 11px;border-radius:14px;font-size:12px;font-weight:550;white-space:nowrap;transition:background .2s,color .2s,opacity .25s}
+.cota.corta{padding:0 7px}
+.cota small{display:none;margin-left:7px;font-size:12px;font-weight:450;opacity:.7}
+.cota.corta b{display:none}.cota b{font-weight:inherit}
+.cota:hover,.cota.sobre{z-index:4}.cota.corta:hover,.cota.corta.sobre{padding:0 12px}
+.cota:hover small,.cota.sobre small,.cota.corta:hover b,.cota.corta.sobre b{display:inline}
+.cota.corta b{margin-left:7px}
+/* mandos */
+.losa{display:flex;gap:2px;padding:4px;border-radius:26px}
+.losa button{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;padding:0 16px;border-radius:20px;font-size:13.5px;font-weight:550;letter-spacing:-.005em;white-space:nowrap;color:rgba(255,255,255,.88);transition:background .2s,color .2s}
+.losa button:hover{background:rgba(255,255,255,.13);color:#fff}
+.losa button[aria-pressed=true],.losa button[aria-current=true]{background:var(--on);color:var(--ont)}
+.fijo{position:fixed;z-index:20}
+.redondo{width:48px;height:48px;border-radius:50%;display:grid;place-content:center;flex:none;transition:background .2s,color .2s}.redondo:hover{background:var(--on);color:var(--ont)}
+#titulo{left:var(--m);top:calc(var(--m) - 4px);text-align:left;text-shadow:0 1px 18px rgba(0,0,0,.35)}
+#titulo b,#cabeza h2{display:block;font-size:clamp(26px,2.5vw,38px);font-weight:550;letter-spacing:-.035em;line-height:1.08}
+#titulo span,#cabeza small{display:block;margin-top:5px;font-size:14px;font-weight:450;letter-spacing:-.005em;color:rgba(255,255,255,.86)}
+#momentos{right:var(--m);top:var(--m)}#momentos button{padding:0 11px}
+#momentos button[aria-pressed=true]{padding:0 16px 0 12px}#momentos button:not([aria-pressed=true]) span{display:none}
+#niveles{left:50%;bottom:var(--m);transform:translateX(-50%)}#niveles button{padding:0 20px}
+#vista{right:var(--m);bottom:var(--m)}
+#ayuda{left:50%;bottom:calc(var(--m) + 66px);transform:translateX(-50%);display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;text-shadow:0 1px 10px rgba(0,0,0,.7);pointer-events:none;transition:opacity .5s;white-space:nowrap}
+/* portada */
+#portada{position:fixed;inset:0;z-index:40;background:var(--fondo);transition:opacity .9s;color:#fff}
+#portada.fuera{opacity:0;pointer-events:none}
+#portada .texto{position:absolute;z-index:2;left:clamp(22px,4.4vw,64px);bottom:clamp(30px,7vh,68px);right:clamp(22px,4.4vw,64px);transition:opacity .5s,transform .7s var(--sale)}
+#portada::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,12,8,.18),transparent 30%,rgba(8,12,8,.78));transition:opacity .8s;pointer-events:none}
+#portada.vuela .texto{opacity:0;transform:translateY(24px);pointer-events:none}#portada.vuela::after{opacity:0}
+#portada h1{font-size:clamp(54px,11.4vw,184px);font-weight:600;letter-spacing:-.062em;line-height:.9;margin-left:-.05em}
+#pie-portada{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-top:clamp(22px,3.6vh,38px)}
+#portada p{max-width:44ch;font-size:16px;line-height:1.5;color:rgba(255,255,255,.9)}
+#entrar{display:flex;align-items:center;gap:16px;height:60px;padding:0 8px 0 28px;border-radius:30px;background:#fff;color:#141716;font-size:16px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;flex:none}
+#entrar i{display:grid;place-content:center;width:44px;height:44px;border-radius:50%;background:#141716;color:#fff;transition:transform .35s var(--sale)}#entrar:hover i{transform:translateX(3px)}
+#saltar{position:absolute;right:var(--m);bottom:var(--m);z-index:3;height:44px;padding:0 20px;border-radius:22px;font-weight:550}#saltar:hover{background:#fff;color:var(--ont)}
+#credito{margin-top:8px!important;font-size:13px!important;color:rgba(255,255,255,.75)!important}
+/* ambiente */
+#sala{position:fixed;inset:0;z-index:25;pointer-events:none}
+#sala.activa{pointer-events:auto}
+.tela{position:absolute;inset:0;background:var(--fondo);overflow:hidden}
+.tela.doble{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#fff}
+.lado{position:relative;overflow:hidden;background:#111;min-width:0;min-height:0}
+.tela>.lado:only-child{position:absolute;inset:0}
+.lado>canvas,.lado>img,.lado>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lado canvas{touch-action:none;cursor:grab}.lado canvas:active{cursor:grabbing}
+.lado>video{object-fit:contain}
+.rotulo{position:absolute;left:50%;bottom:var(--m);transform:translateX(-50%);height:48px;padding:0 20px 0 8px;border-radius:24px;display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:550;max-width:92%}
+.rotulo select{appearance:none;height:36px;max-width:220px;padding:0 34px 0 14px;border-radius:18px;background:rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right 13px center}
+.rotulo select option,.rotulo select optgroup{background:#1b1f1e;color:#fff}
+.rotulo span{color:var(--suave);font-variant-numeric:tabular-nums}
+/* cambio de vista: mientras carga, un aro en el punto tocado */
+#espera{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;z-index:60;pointer-events:none;opacity:0;transition:opacity .2s}
+#espera.on{opacity:1;animation:vuelta .8s linear infinite}@keyframes vuelta{to{transform:rotate(1turn)}}
+.hito,.cota,.paso360,#titulo,#niveles,#vista,#cuadro{transition:opacity .45s}
+body.viaja :is(.hito,.cota,.paso360,#titulo,#niveles,#vista,#ayuda,#cuadro){opacity:0!important;pointer-events:none}
+.fantasma{position:absolute;inset:0;pointer-events:none;z-index:1}
+.paso360{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px;font-weight:550;padding:8px}
+.paso360 i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 9px rgba(255,255,255,.24),0 2px 18px rgba(0,0,0,.45);transition:box-shadow .3s var(--sale)}
+.paso360 span{padding:6px 14px;border-radius:16px;white-space:nowrap;transition:background .2s,color .2s}
+.paso360.muda:not(:hover):not(:focus-visible) span{visibility:hidden}.paso360:hover{z-index:2}
+.paso360:hover i{box-shadow:0 0 0 14px rgba(255,255,255,.3),0 2px 18px rgba(0,0,0,.45)}.paso360:hover span{background:#fff;color:var(--ont)}
+#cabeza{left:var(--m);top:var(--m);display:flex;gap:16px;align-items:center;max-width:calc(100vw - 48px);text-shadow:0 1px 18px rgba(0,0,0,.35)}
+#cabeza small{margin-top:3px;font-variant-numeric:tabular-nums}
+#barra{left:50%;bottom:var(--m);transform:translateX(-50%);display:flex;gap:8px}
+#plano{right:var(--m);bottom:var(--m);width:236px;padding:16px;border-radius:24px}
+#plano p{font-size:12.5px;font-weight:550;margin-bottom:12px}
+#plano svg{display:block;width:100%;height:auto;max-height:190px;overflow:visible}
+#plano polygon{fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.55);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
+#plano polygon:hover{fill:rgba(255,255,255,.45)}#plano polygon.aqui{fill:#fff}
+#plano .haz{fill:#ffb84d;opacity:.8;stroke:none;pointer-events:none}#plano circle{fill:#ffb84d;stroke:#141716;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
+#ficha,#indice{right:12px;top:12px;bottom:12px;width:min(400px,calc(100vw - 24px));padding:28px;border-radius:28px;overflow:auto;z-index:50;overscroll-behavior:contain;scrollbar-width:none;--vidrio:rgba(17,20,19,.8);animation:entra .45s var(--sale)}
+@keyframes entra{from{opacity:0;transform:translateX(28px)}}
+#ficha h2,#indice h2{font-size:32px;margin:2px 60px 26px 0}
+.cierra{position:absolute;right:18px;top:18px;width:44px;height:44px;border-radius:50%;display:grid;place-content:center;background:rgba(255,255,255,.1)}.cierra:hover{background:#fff;color:var(--ont)}
+dl>div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--linea)}dt{color:var(--suave)}dd{font-weight:550;font-variant-numeric:tabular-nums;text-align:right}
+#f-nota{margin:20px 0 0;max-width:42ch;color:rgba(255,255,255,.86)}#f-planta{margin-top:24px;width:100%;aspect-ratio:1;border-radius:18px;background-repeat:no-repeat}
+#f-pie{font-size:12.5px;color:var(--suave);margin-top:14px}
+#indice h3{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--suave);margin:26px 0 6px}
+#indice li{list-style:none}#indice ul{padding:0;margin:0 -12px}
+#indice li button{width:100%;display:flex;justify-content:space-between;gap:16px;text-align:left;padding:11px 12px;border-radius:12px;font-size:15px;font-weight:550;letter-spacing:-.01em;transition:background .15s}
+#indice li button:hover{background:rgba(255,255,255,.13)}#indice li span{font-size:13.5px;font-weight:450;color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fallo{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px}
+body.dentro #titulo,body.dentro #niveles,body.dentro #vista,body.dentro #ayuda{display:none}
+body.dentro #momentos{z-index:30}
+body.comparando #plano,body.comparando #barra{display:none}
+@media(max-width:1080px){#barra{left:var(--m);transform:none}#vista span{display:none}#vista button{padding:0 11px}}
 @media(max-width:820px){
- #lienzo{width:177.78vh;height:100vh;left:0;top:0;transform:none}
- header{left:16px;top:14px} h1{font-size:23px} footer{left:16px;right:16px;bottom:74px;font-size:11px}
- #niveles{top:auto;bottom:12px;left:12px;right:12px;width:auto;transform:none;display:flex}
- #niveles button{flex:1;padding:10px;border-left:0;border-top:3px solid transparent!important;font-size:13px} #niveles button[aria-pressed=true]{border-top-color:var(--roble)!important} #niveles small{display:none}
- #giro .volver{right:12px;top:12px} #giro .aviso{left:0;right:0;top:auto;bottom:76px;text-align:center}
- #ficha{grid-template-columns:1fr;grid-template-rows:46vh 1fr} #datos{border-left:0;padding:18px 16px;gap:15px} #plano{max-height:150px}
+ :root{--m:14px}
+ #titulo{top:var(--m)}#titulo span{font-size:13px;max-width:52vw}
+ #momentos button,#momentos button[aria-pressed=true]{padding:0 11px}#momentos span{display:none}
+ #niveles{left:var(--m);right:var(--m);transform:none}#niveles button{flex:1;padding:0 4px;font-size:13px}
+ #vista{bottom:calc(var(--m) + 58px)}#ayuda{left:var(--m);transform:none;bottom:calc(var(--m) + 74px)}
+ .hito button{font-size:12px;height:30px;padding:0 12px}
+ .cota,.cota.corta{font-size:11.5px;height:24px;min-width:24px;padding:0 5px}.cota b,.cota.corta b{display:none}.cota:not(.corta)::before{content:attr(data-id)}
+ #cabeza{gap:12px}#cabeza h2{font-size:23px}#cabeza small{font-size:13px}.redondo{width:44px;height:44px}
+ #barra{right:var(--m);flex-direction:column}#barra button{flex:1 1 auto;padding:0 10px}#acciones button[aria-label=Anterior] span,#acciones button[aria-label=Siguiente] span{display:none}
+ body.dentro #cabeza{max-width:calc(100vw - 136px)}
+ #plano{width:128px;padding:12px;border-radius:18px;top:calc(var(--m) + 66px);right:var(--m);bottom:auto}#plano p{display:none}
+ .tela.doble{grid-template-columns:none;grid-template-rows:1fr 1fr}
+ .lado>img{object-fit:contain}
+ #pie-portada{flex-direction:column;align-items:flex-start}#portada h1{font-size:clamp(54px,17.5vw,130px)}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-height:560px){#plano{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
-<body>
-<main id="escena"><div id="lienzo"></div></main>
-<header><h1 id="titulo"></h1><p id="subtitulo"></p></header>
-<nav id="niveles" aria-label="Niveles"></nav>
-<footer id="pie"></footer>
-<section id="giro" aria-label="La casa girando" hidden></section>
-<section id="ficha" role="dialog" aria-modal="true" aria-labelledby="f-nombre" hidden>
-  <div id="medio"></div>
-  <div id="datos">
-    <button class="paso" id="cerrar">Volver a la maqueta</button>
-    <h2 id="f-nombre"></h2>
-    <dl id="f-lista"></dl>
-    <div id="modos"></div>
-    <p id="f-nota"></p>
-    <svg id="plano" role="img" aria-label="Ubicación en planta"></svg>
-    <div id="pasos"><button class="paso" id="antes">Anterior</button><button class="paso" id="despues">Siguiente</button></div>
-  </div>
-</section>
-<script src="datos.js"></script>
-<script src="visor.js"></script>
+<body data-m="dia">
+<main id="escena">
+  <div class="marco" id="m-giro" data-r="1.7778"><canvas id="casa" aria-label="La casa: arrastra para girarla"></canvas><div id="hitos"></div></div>
+  <div class="marco" id="m-nivel" data-r="1.7778" hidden></div>
+</main>
+<div class="velo"></div>
+<button class="fijo" id="titulo"><b></b><span></span></button>
+<div class="losa fijo" id="momentos" role="group" aria-label="Momento del día"></div>
+<nav class="losa fijo" id="niveles" aria-label="Niveles"></nav>
+<div class="losa fijo" id="vista"></div>
+<p class="fijo" id="ayuda">Arrastra para girar la casa</p>
+<section id="sala" aria-live="polite"></section>
+<div id="cuadro" hidden>
+  <div class="velo"></div>
+  <div class="fijo" id="cabeza" style="z-index:30"><button id="volver" class="redondo"></button><div><h2 id="s-nombre"></h2><small id="s-area"></small></div></div>
+  <div class="fijo" id="barra" style="z-index:30"><div class="losa solo" id="medios"></div><div class="losa" id="acciones"></div></div>
+  <div class="fijo" id="plano" style="z-index:29"><p><span id="p-nivel"></span></p></div>
+</div>
+<aside class="fijo" id="ficha" aria-label="Ficha del ambiente" hidden></aside>
+<aside class="fijo" id="indice" aria-label="Todos los ambientes" hidden></aside>
+<div id="espera"></div>
+<section id="portada"><div class="marco" data-r="1.7778"></div><div class="texto"><h1></h1><div id="pie-portada"><div><p id="bajada"></p><p id="credito"></p></div><button id="entrar">Entrar a la casa<i></i></button></div></div><button id="saltar" hidden>Saltar</button></section>
+<script src="datos.js?v=my030ibf"></script>
+<script src="visor.js?v=my030ibf"></script>
 <script>
-const D = window.DATOS, $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
-const el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
-const m2 = a => a.toFixed(2) + ' m²';
-document.title = D.titulo + ' · Maqueta interactiva'; $('titulo').textContent = D.titulo; $('subtitulo').textContent = D.subtitulo; $('pie').textContent = innerWidth <= 820 && D.credito || D.pie;
-let nivel = null, actual = null, volver = null;
-const fotos = {};
-for (const n of D.niveles) { fotos[n.id] = el('img', {src: n.imagen, alt: n.nombre + ', vista aérea', draggable: false}); $('lienzo').append(fotos[n.id]); }
-const capa = el('div'); $('lienzo').append(capa);
-for (const n of D.niveles) {
-  const b = el('button', {onclick: () => irNivel(n.id)}, n.nombre, el('small', {textContent: n.nota})); b.dataset.n = n.id; $('niveles').append(b);
+const D = window.DATOS, $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg', MOM = {dia: 'Día', tarde: 'Atardecer', noche: 'Noche'};
+const TRAZOS = {dia: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', tarde: '<path d="M7.5 16a4.5 4.5 0 0 1 9 0M12 4.5v3M3 16h1.5M19.5 16H21M5.6 9.6l1.1 1.1M18.4 9.6l-1.1 1.1M3 20h18"/>', noche: '<path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/>', izq: '<path d="M19 12H5M11 6l-6 6 6 6"/>', der: '<path d="M5 12h14M13 6l6 6-6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', girar: '<path d="M20 11.5a8 8 0 1 0-2.2 6M20 5v6.5h-6.5"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', lista: '<path d="M4 7h16M4 12h16M4 17h10"/>', cubo: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>', planta: '<path d="M4 4h16v16H4zM4 13h7V4M15 20v-7h5"/>', comparar: '<path d="M4 5h16v14H4zM12 3v18"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>', mano: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'};
+const ic = k => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 24 24'); e.setAttribute('class', 'i'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = TRAZOS[k]; return e; };
+const bt = (t, f, on, k) => { const b = mk('button', {onclick: f, title: k ? t : ''}, ...(k ? [ic(k)] : []), mk('span', {textContent: t})); b.setAttribute('aria-label', t); if (on !== undefined) b.setAttribute('aria-pressed', on); return b; };
+const cierra = f => { const b = mk('button', {className: 'cierra', onclick: f}, ic('x')); b.setAttribute('aria-label', 'Cerrar'); return b; };
+const svg = (t, p = {}, ...h) => { const e = document.createElementNS(NS, t); for (const k in p) e.setAttribute(k, p[k]); e.append(...h); return e; }, puntos = L => L.map(q => q.join()).join(' ');
+const m2 = a => a.toFixed(2).replace('.', ',') + ' m²', esperar = ms => new Promise(r => setTimeout(r, ms));
+const TODOS = D.niveles.flatMap(n => n.puntos.map(p => Object.assign(p, {nivel: n}))), buscar = id => TODOS.find(p => p.id === id && p.medios.length);
+const pano = p => p?.medios.find(m => m.tipo === '360');
+let momento = 'dia', nivel = null, planta = false, sala = null, turno = 0;
+document.title = D.titulo + ' · Maqueta interactiva'; $('volver').append(ic('izq')); $('entrar').querySelector('i').append(ic('der')); $('ayuda').prepend(ic('mano')); $('portada').querySelector('h1').textContent = D.titulo; $('bajada').textContent = D.subtitulo; $('credito').textContent = D.credito || ''; $('credito').hidden = !D.credito;
+
+/* ---- encuadre: cubre la pantalla; si es vertical, deja ver la casa completa y difumina los bordes ---- */
+function encuadrar() { for (const m of document.querySelectorAll('.marco')) { const r = +m.dataset.r, w = innerWidth, h = innerHeight, cub = Math.max(w, h * r), ent = Math.min(w, h * r), a = Math.min(cub, ent * (m.classList.contains('planta') ? 1.06 : 1.7)); m.style.width = a + 'px'; m.style.height = a / r + 'px'; m.classList.toggle('suelto', a < cub - 2); } }
+addEventListener('resize', encuadrar);
+
+/* ---- la casa que gira, con etiquetas que siguen a cada lugar ---- */
+const G = D.giro, casa = D.niveles[0];
+function proyectar([x, y, z], paso) {   // la misma cámara que usó Blender en cada cuadro
+  const a = (G.inicio + 360 * paso / G.pasos) * RAD, r = G.radio, H = G.alto, L = Math.hypot(r, H), dx = x - G.centro[0], dy = y - G.centro[1], dz = z - G.centro[2];
+  const lado = -Math.sin(a) * dx + Math.cos(a) * dy, haciaCam = (Math.cos(a) * r * dx + Math.sin(a) * r * dy + H * dz) / L, sube = (-Math.cos(a) * H * dx - Math.sin(a) * H * dy + r * dz) / L, p = L - haciaCam, k = Math.tan(G.cono * RAD / 2);
+  return [50 + lado / p / k * 50, 50 - sube / p / k * 50 * 16 / 9];
 }
-if (D.giro) $('niveles').append(el('button', {className: 'girar', onclick: () => Giro.abrir(D.giro)}, 'Girar la casa', el('small', {textContent: 'Día, atardecer y noche'})));
-const buscar = a => { const k = D.exteriores[a] || a; for (const n of D.niveles) { const p = n.puntos.find(q => q.id === k); if (p) return [n, p]; } };
-function irA(a) { const r = buscar(a); if (!r) return; if (r[0] !== nivel) irNivel(r[0].id); abrir(r[1]); }
-function irNivel(id) {
-  nivel = D.niveles.find(n => n.id === id);
-  for (const k in fotos) fotos[k].classList.toggle('activa', k === id);
-  for (const b of $('niveles').children) if (b.dataset.n) b.setAttribute('aria-pressed', b.dataset.n === id);
-  capa.replaceChildren(); const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); capa.append(svg);
-  for (const p of nivel.puntos) {
-    const b = el('button', {className: 'marca' + (p.medios.length ? '' : ' vacia') + (p.corta ? ' corta' : ''), onclick: () => abrir(p)}, el('i'), p.corta ? p.id : '', el('b', {textContent: p.nombre}));
-    if (p.area) { b.append(el('small', {textContent: m2(p.area)})); }
-    b.setAttribute('aria-label', p.nombre + (p.area ? ', ' + m2(p.area) : '')); b.style.left = p.centro[0] + '%'; b.style.top = p.centro[1] + '%'; capa.append(b);
-    let g = null;
-    if (p.contorno) { g = document.createElementNS(NS, 'polygon'); g.setAttribute('points', p.contorno.map(q => q.join()).join(' ')); g.onclick = () => abrir(p); svg.append(g); }
-    const s = v => () => { b.classList.toggle('sobre', v); g?.classList.toggle('sobre', v); };
-    for (const x of [b, g]) if (x) { x.onmouseenter = s(true); x.onmouseleave = s(false); }
-    b.onfocus = s(true); b.onblur = s(false);
+const hitos = casa.puntos.filter(p => p.medios.length).map(p => { const b = mk('button', {textContent: p.nombre, onclick: e => entrar(p, {})}), e = mk('div', {className: 'hito'}, b); $('hitos').append(e); return {p, e, b, w: 0}; });
+function ubicarHitos(paso) {
+  const M = $('m-giro'), W = M.clientWidth, H = M.clientHeight, ox = (innerWidth - W) / 2, oy = (innerHeight - H) / 2, puestos = [];
+  const L = hitos.map(h => { const [x, y] = proyectar(h.p.punto, paso); h.w ||= h.b.offsetWidth; return {h, x: x * W / 100, y: y * H / 100}; }).sort((a, b) => b.y - a.y);
+  for (const q of L) { const x0 = tope(8 - ox, q.x - 17, innerWidth - 8 - q.h.w - ox); let t = innerWidth < 820 ? 30 : 44; while (t < 260 && puestos.some(c => x0 < c[1] + 8 && x0 + q.h.w > c[0] - 8 && Math.abs(q.y - t - c[2]) < 42)) t += 14; puestos.push([x0, x0 + q.h.w, q.y - t]);
+    q.h.e.style.transform = `translate(${q.x}px,${q.y}px)`; q.h.e.style.setProperty('--t', t + 'px'); q.h.b.style.left = x0 - q.x + 'px'; q.h.e.style.opacity = +(q.x + ox > 4 && q.x + ox < innerWidth - 4 && q.y + oy > 60); }
+}
+const giro = Giro($('casa'), G, {momento: 'dia', alGirar: s => ubicarHitos(s)});
+addEventListener('resize', () => { for (const h of hitos) h.w = 0; ubicarHitos(((Math.round(giro.estado().pos) % G.pasos) + G.pasos) % G.pasos); });
+document.fonts?.ready.then(() => dispatchEvent(new Event('resize')));   // al llegar la letra cambian los anchos
+$('casa').addEventListener('pointerdown', () => { $('ayuda').style.opacity = 0; });
+
+/* ---- momento del día: manda en toda la página ---- */
+function ponerMomento(k) {
+  momento = k; document.body.dataset.m = k; for (const b of $('momentos').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+  giro.momento(k); pintarNivel(); if (sala) for (const v of sala.visores) v.momento(k);
+}
+for (const k of G.momentos) { const b = bt(MOM[k], () => ponerMomento(k), false, k); b.dataset.k = k; $('momentos').append(b); }
+
+/* ---- niveles ---- */
+for (const n of D.niveles) { const b = mk('button', {onclick: () => pedirNivel(n.id)}, n.nombre); b.dataset.n = n.id; $('niveles').append(b); }
+$('titulo').onclick = () => pedirNivel(casa.id);
+function pintarNivel() { for (const i of $('m-nivel').querySelectorAll('img')) i.classList.toggle('on', i.dataset.k === (planta ? 'planta' : momento === 'noche' ? 'noche' : 'imagen')); }
+function fantasma() {
+  const de = nivel === casa ? $('casa') : $('m-nivel').querySelector('img.on'); if (!nivel || !de) return null; const M = de.parentElement, F = M.cloneNode(false), c = nivel === casa ? mk('canvas', {width: de.width, height: de.height}) : de.cloneNode(); if (nivel === casa) c.getContext('2d').drawImage(de, 0, 0);
+  F.removeAttribute('id'); F.style.zIndex = 1; F.style.pointerEvents = 'none'; F.append(c); $('escena').append(F); return F;
+}
+let pedido = 0;
+async function pedirNivel(id, pl) { const yo = ++pedido; if (CAMBIO === 'avanzar' && nivel === casa && id !== casa.id && !QUIETO) { document.body.classList.add('viaja'); await giro.alInicio(650); document.body.classList.remove('viaja'); if (yo !== pedido || sala) return; } irNivel(id, pl); }
+function irNivel(id, enPlanta = planta, sinFantasma = false) {
+  const n = D.niveles.find(q => q.id === id) || casa, esCasa = n === casa, M = $('m-nivel'), F = sinFantasma ? null : fantasma(); if (nivel && nivel !== casa && esCasa) giro.volverAlInicio(); nivel = n; planta = !esCasa && enPlanta;
+  for (const b of $('niveles').children) b.setAttribute('aria-current', b.dataset.n === n.id);
+  $('titulo').querySelector('b').textContent = esCasa ? D.titulo : n.nombre; $('titulo').querySelector('span').textContent = n.nota;
+  $('m-giro').hidden = !esCasa; M.hidden = esCasa; giro.visible(esCasa); $('ayuda').hidden = !esCasa; $('momentos').querySelector('[data-k=tarde]')?.toggleAttribute('hidden', !esCasa);
+  if (!esCasa && momento === 'tarde') ponerMomento('dia'); $('momentos').style.visibility = planta ? 'hidden' : '';
+  const V = $('vista');
+  V.replaceChildren(...(esCasa ? [bt('Girar', () => giro.sola(true), undefined, 'girar'), ...(G.video ? [bt('Ver un día completo', e => entrar({id: 'dia', nombre: 'Un día completo', nivel: casa, medios: [G.video]}, {}), undefined, 'play')] : [])] : [bt('Maqueta', () => irNivel(n.id, false), !planta, 'cubo'), bt('Planta', () => irNivel(n.id, true), planta, 'planta')]), bt('Ambientes', abrirIndice, undefined, 'lista'));
+  history.replaceState(null, '', '#' + n.id + (planta ? '/planta' : ''));
+  let listo = Promise.resolve(); const clave = n.id + planta; if (!esCasa && M.dataset.v === clave) pintarNivel(); else if (!esCasa) {
+    M.dataset.v = clave; M.className = 'marco' + (planta ? ' planta' : ''); M.dataset.r = planta ? 1.5 : 1.7778; const S = svg('svg', {viewBox: '0 0 100 100', preserveAspectRatio: 'none'}), H = [S];
+    for (const [k, alt] of [['imagen', 'de día, sin techo'], ['noche', 'de noche, sin techo'], ['planta', 'en planta']]) if (n[k] && (k === 'planta') === planta) { const i = mk('img', {src: n[k], alt: n.nombre + ' ' + alt, draggable: false}); i.dataset.k = k; H.unshift(i); }
+    for (const p of n.puntos) {
+      const c = planta ? p.centro_planta : p.centro, ab = e => entrar(p, {}), b = mk('button', {className: 'cota' + (p.corta ? ' corta' : ''), onclick: ab}, p.corta ? p.id : '', mk('b', {textContent: p.nombre}), mk('small', {textContent: m2(p.area)}));
+      b.dataset.id = p.id; b.setAttribute('aria-label', `${p.nombre}, ${m2(p.area)}`); b.style.left = c[0] + '%'; b.style.top = c[1] + '%';
+      const g = svg('polygon', {points: puntos(planta ? p.contorno_planta : p.contorno)}); g.onclick = ab; S.append(g); H.push(b);
+      const s = v => () => { b.classList.toggle('sobre', v); g.classList.toggle('sobre', v); }; for (const x of [b, g]) { x.onmouseenter = s(true); x.onmouseleave = s(false); } b.onfocus = s(true); b.onblur = s(false);
+    }
+    M.replaceChildren(...H); encuadrar(); for (const p of n.puntos) { const b = H.find(q => q.dataset?.id === p.id), X = (planta ? p.contorno_planta : p.contorno).map(a => a[0]); if (planta && !p.corta && innerWidth > 820 && b.offsetWidth > (Math.max(...X) - Math.min(...X)) / 100 * M.clientWidth) { b.classList.add('corta'); b.prepend(p.id); } }
+    pintarNivel(); listo = M.querySelector('img.on')?.decode().catch(() => {});
   }
-  history.replaceState(null, '', '#' + id);
+  if (F) Promise.race([listo, esperar(4000)]).then(() => acaba(F.animate([{opacity: 1}, {opacity: 0}], {duration: 1100, easing: 'ease-in-out', fill: 'forwards'}), 1100)).then(() => F.remove());
+  encuadrar(); if (esCasa) { for (const h of hitos) h.w = 0; ubicarHitos(((Math.round(giro.estado().pos) % G.pasos) + G.pasos) % G.pasos); }
 }
-function poner(p, i) {
-  const m = p.medios[i]; Visor.cerrar(); $('medio').replaceChildren();
-  if (!m) { $('medio').append(el('div', {id: 'nada'}, 'Este ambiente todavía no tiene render.')); return; }
-  if (m.tipo === '360') Visor.abrir($('medio'), m, m.enlaces.map(e => ({...e, nombre: buscar(e.a)?.[1].nombre})).filter(e => e.nombre), irA);
-  else if (m.tipo === 'video') { const v = el('video', {src: m.src, controls: true, autoplay: true, loop: true, muted: true, playsInline: true}); $('medio').append(v); v.play?.().catch(() => {}); }
-  else $('medio').append(el('img', {src: m.src, alt: p.nombre + ': ' + m.nombre}));
-  [...$('modos').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  $('f-nota').textContent = m.nota || p.nota || ''; $('f-nota').hidden = !$('f-nota').textContent;
+
+/* ---- cambio de vista: 'avanzar' (la cámara entra hacia donde tocaste), 'circulo' (se abre desde ese punto) o 'fundido' ---- */
+const CAMBIO = new URLSearchParams(location.search).get('cambio') || D.cambio || 'fundido', toque = {x: 0, y: 0, t: -1e9}, SUAVE = 'cubic-bezier(.5,0,.15,1)';
+addEventListener('pointerdown', e => Object.assign(toque, {x: e.clientX, y: e.clientY, t: performance.now()}), true);
+const acaba = (a, ms) => Promise.race([a.finished.catch(() => {}), esperar(ms + 250)]).then(() => { try { a.finish(); } catch {} });   // si la pestaña estuvo oculta, no deja la animación a medias
+async function cambiarVista(nueva, previa, listo) {
+  const w = innerWidth, h = innerHeight, reciente = performance.now() - toque.t < 1200, x = reciente ? toque.x : w / 2, y = reciente ? toque.y : h / 2, E = $('espera'), tela = nueva.tela; tela.style.opacity = 0;
+  E.style.left = x + 'px'; E.style.top = y + 'px'; const aro = setTimeout(() => E.classList.add('on'), 220);
+  await listo.catch(() => tela.querySelector('.lado').append(mk('p', {className: 'fallo', textContent: 'No se pudo cargar esta vista. Revisa tu conexión y vuelve a entrar.'}))); clearTimeout(aro); E.classList.remove('on'); if (sala !== nueva) return;
+  document.body.classList.add('viaja'); const tipo = QUIETO ? 'fundido' : CAMBIO, sale = previa ? previa.tela : $('escena'), doble = nueva.con || previa?.con; let ms = QUIETO ? 400 : 1300;
+  if (tipo === 'circulo') { ms = 900; tela.style.opacity = ''; const R = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)); await acaba(tela.animate([{clipPath: `circle(0px at ${x}px ${y}px)`}, {clipPath: `circle(${R}px at ${x}px ${y}px)`}], {duration: ms, easing: SUAVE}), ms); }
+  else if (tipo === 'avanzar' && !doble) { ms = 1000; sale.style.transformOrigin = `${x}px ${y}px`; const z = sale.animate([{transform: 'scale(1)', filter: 'blur(0px)'}, {filter: 'blur(1px)', offset: .3}, {transform: `scale(${previa ? 1.7 : 2.3})`, filter: 'blur(14px)'}], {duration: ms, easing: SUAVE, fill: 'forwards'}); nueva.visores[0]?.llegar(ms);
+    if (!nueva.visores[0]) tela.animate([{transform: 'scale(1.1)'}, {transform: 'none'}], {duration: ms, easing: 'cubic-bezier(.2,.6,.2,1)'});
+    await acaba(tela.animate([{opacity: 0}, {opacity: 0, offset: .32}, {opacity: 1, offset: .64}, {opacity: 1}], {duration: ms}), ms); tela.style.opacity = ''; if (!previa) requestAnimationFrame(() => z.cancel()); }
+  else await acaba(tela.animate([{opacity: 0}, {opacity: 1}], {duration: ms, easing: 'ease-in-out'}), ms);
+  tela.style.opacity = ''; document.body.classList.remove('viaja');
 }
-function abrir(p) {
-  if ($('ficha').hidden) volver = document.activeElement;
-  actual = p; $('ficha').hidden = false; $('f-nombre').textContent = p.nombre;
-  const L = []; const f = (a, b) => b && L.push(el('dt', {textContent: a}), el('dd', {textContent: b}));
-  f('Ambiente', p.contorno && p.id); f('Área', p.area && m2(p.area)); f('Nivel', p.contorno && nivel.nombre); f('Módulo', p.modulo); $('f-lista').replaceChildren(...L);
-  $('modos').replaceChildren(...(p.medios.length > 1 ? p.medios.map((m, i) => el('button', {textContent: m.nombre, onclick: () => poner(p, i)})) : []));
-  const s = $('plano'); s.replaceChildren(); s.style.display = p.contorno ? '' : 'none';
-  if (p.contorno) {
-    const T = nivel.puntos.filter(q => q.planta), X = T.flatMap(q => q.planta.map(a => a[0])), Y = T.flatMap(q => q.planta.map(a => -a[1])), x = Math.min(...X), y = Math.min(...Y);
-    s.setAttribute('viewBox', [x - .3, y - .3, Math.max(...X) - x + .6, Math.max(...Y) - y + .6].join(' '));
-    for (const q of T) { const g = document.createElementNS(NS, 'polygon'); g.setAttribute('points', q.planta.map(a => a[0] + ',' + -a[1]).join(' ')); if (q === p) g.setAttribute('class', 'aqui'); s.append(g); }
-  }
-  poner(p, 0); $('cerrar').focus({preventScroll: true});
+
+/* ---- dentro de un ambiente ---- */
+async function entrar(p, {rumbo = null, medio = 0, con = null} = {}) {
+  turno++; const m = p.medios[medio], tela = mk('div', {className: 'tela' + (con ? ' doble' : '')}), visores = [], previa = sala; if (!m) return;
+  $('ficha').hidden = $('indice').hidden = true; if (!previa) document.activeElement?.blur?.();
+  const nueva = {p, medio, con, tela, visores, volverA: previa ? previa.volverA : [nivel.id, planta]}; sala = nueva;
+  let listo; const lado = q => { const l = mk('div', {className: 'lado'}); tela.append(l); return l; }; $('sala').append(tela); $('sala').classList.add('activa');
+  const poner360 = (q, extra) => { const l = lado(), v = Visor.crear(l, pano(q), {noche: momento === 'noche', rumbo, ...extra}); visores.push(v); return v; };
+  if (con) {
+    const A = poner360(p, {ocioso: false, mueve: (r, a, c) => B.poner(r, a, c)}), r0 = A.estado().rumbo; rumbo = r0; const B = poner360(con, {ocioso: false, mueve: (r, a, c) => A.poner(r, a, c)}); listo = Promise.all([A.listo, B.listo]);
+    const rot = (l, q, cambia) => { const s = mk('select', {onchange: () => cambia(buscar(s.value))}); s.setAttribute('aria-label', 'Ambiente'); for (const n of D.niveles) { const g = mk('optgroup', {label: n.nombre}); for (const o of n.puntos) if (pano(o)) g.append(mk('option', {value: o.id, textContent: o.nombre, selected: o === q})); if (g.children.length) s.append(g); } l.append(mk('div', {className: 'rotulo'}, s, ...(q.area ? [mk('span', {textContent: m2(q.area)})] : []))); };
+    rot(tela.children[0], p, q => entrar(q, {con, rumbo: A.estado().rumbo})); rot(tela.children[1], con, q => entrar(p, {con: q, rumbo: A.estado().rumbo}));
+  } else if (m.tipo === '360') {
+    const v = poner360(p, {enlaces: m.enlaces.map(e => ({...e, nombre: buscar(D.exteriores[e.a] || e.a)?.nombre})).filter(e => e.nombre), ir: (a, r) => entrar(buscar(D.exteriores[a] || a), {rumbo: r}), cuadro: (r, c) => sala === nueva && haz(r, c)}); listo = v.listo;
+  } else if (m.tipo === 'video') { const v = mk('video', {src: m.src, controls: true, loop: true, muted: true, playsInline: true, autoplay: true}); lado().append(v); v.play?.().catch(() => {}); listo = new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); }
+  else { const i = mk('img', {src: m.src, alt: p.nombre + ': ' + m.nombre}); lado().append(i); listo = i.decode(); }
+  await cambiarVista(nueva, previa, listo); if (sala !== nueva) { cerrarTela(nueva); return; }
+  for (const t of [...$('sala').children]) if (t !== tela) { t.remove(); } if (previa) cerrarTela(previa);
+  document.body.classList.add('dentro'); document.body.classList.toggle('comparando', !!con); $('cuadro').hidden = false; giro.visible(false); vestir(); tela.querySelector('canvas')?.focus({preventScroll: true});
 }
-function cerrar() { $('ficha').hidden = true; Visor.cerrar(); $('medio').replaceChildren(); actual = null; volver?.isConnected && volver.focus({preventScroll: true}); }
-function mover(d) { const L = nivel.puntos.filter(p => p.medios.length), i = L.indexOf(actual); abrir(L[(i + d + L.length) % L.length]); }
-$('cerrar').onclick = cerrar; $('antes').onclick = () => mover(-1); $('despues').onclick = () => mover(1);
-addEventListener('keydown', e => { if (!$('giro').hidden && $('ficha').hidden) return Giro.tecla(e); if ($('ficha').hidden || e.target.tagName === 'VIDEO') return; if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowLeft') mover(-1); if (e.key === 'ArrowRight') mover(1); });
-irNivel(D.niveles.some(n => '#' + n.id === location.hash) ? location.hash.slice(1) : D.niveles[0].id);
-const centrar = () => { const e = $('escena'); if (innerWidth <= 820) e.scrollLeft = e.scrollWidth * .43 - innerWidth / 2; else e.scrollLeft = 0; };
-addEventListener('resize', centrar); centrar();
+function cerrarTela(s) { for (const v of s.visores) v.cerrar(); s.visores.length = 0; s.tela.remove(); }
+function salir() {
+  if (!sala) return; const s = sala, [id, pl] = s.volverA; sala = null; turno++; document.body.classList.remove('dentro', 'comparando'); $('cuadro').hidden = $('ficha').hidden = true; $('sala').classList.remove('activa');
+  const n = s.p.contorno ? s.p.nivel.id : id; irNivel(n, pl, true); s.tela.style.opacity = 0; if (CAMBIO === 'avanzar' && !QUIETO) { $('escena').style.transformOrigin = '50% 50%'; $('escena').animate([{transform: 'scale(1.35)'}, {transform: 'none'}], {duration: 800, easing: 'cubic-bezier(.2,.7,.2,1)'}); }
+  acaba(s.tela.animate([{opacity: 1}, {opacity: 0}], {duration: 1000, easing: 'ease-in-out'}), 1000).then(() => cerrarTela(s));
+  [...document.querySelectorAll(n === casa.id ? '.hito button' : '.cota')].find(b => b.dataset.id === s.p.id || b.textContent === s.p.nombre)?.focus({preventScroll: true});
+}
+function vestir() {
+  const {p, medio, con} = sala;
+  $('s-nombre').textContent = con ? 'Comparar' : p.nombre; $('s-area').textContent = con ? 'Las dos giran juntas' : p.area ? `${m2(p.area)}, ${p.nivel.nombre.toLowerCase()}` : 'Exterior'; $('volver').setAttribute('aria-label', con ? 'Dejar de comparar' : 'Volver'); $('volver').title = con ? 'Dejar de comparar' : 'Volver';
+  $('medios').replaceChildren(...(p.medios.length > 1 ? p.medios.map((m, i) => bt(m.nombre, e => i !== medio && entrar(p, {medio: i}), i === medio)) : [])); $('medios').style.display = p.medios.length > 1 ? '' : 'none';
+  const L = p.nivel.puntos.filter(q => q.medios.length), i = L.indexOf(p), ir = d => e => entrar(L[(i + d + L.length) % L.length], {}), A = [];
+  if (!con) { if (i >= 0) A.push(bt('Anterior', ir(-1), undefined, 'izq'), bt('Siguiente', ir(1), undefined, 'der')); if (pano(p)) A.push(bt('Comparar', () => { const o = TODOS.filter(q => pano(q) && q !== p); entrar(p, {con: o.find(q => q.contorno && q.nivel === p.nivel && q.area > 8) || o[0], rumbo: sala.visores[0]?.estado().rumbo ?? null}); }, undefined, 'comparar')); if (p.contorno) A.push(bt('Ficha', abrirFicha, undefined, 'info')); }
+  $('acciones').replaceChildren(...A); $('acciones').style.display = A.length ? '' : 'none';
+  const es360 = p.medios[medio].tipo === '360'; $('momentos').style.visibility = es360 ? '' : 'hidden'; $('momentos').querySelector('[data-k=tarde]')?.toggleAttribute('hidden', true); if (momento === 'tarde' && es360) ponerMomento('dia');
+  planito(p); history.replaceState(null, '', '#a/' + p.id + (con ? '/' + con.id : ''));
+}
+let foco = null;
+function planito(p) {
+  const P = $('plano'), m = pano(p); P.querySelector('svg')?.remove(); foco = null; P.hidden = !m; if (!m) return; const n = p.contorno ? p.nivel : D.niveles.at(-1), T = n.puntos, X = T.flatMap(q => q.contorno_planta.map(a => a[0] * 1.5)), Y = T.flatMap(q => q.contorno_planta.map(a => a[1])), o = [m.ojo_planta[0] * 1.5, m.ojo_planta[1]]; X.push(o[0]); Y.push(o[1]);
+  const x = Math.min(...X) - 2, y = Math.min(...Y) - 2, S = svg('svg', {viewBox: `${x} ${y} ${Math.max(...X) + 2 - x} ${Math.max(...Y) + 2 - y}`, role: 'img', 'aria-label': 'Dónde estás y hacia dónde miras'}); $('p-nivel').textContent = p.contorno ? n.nombre : 'Exterior';
+  for (const q of T) { const g = svg('polygon', {points: puntos(q.contorno_planta.map(a => [a[0] * 1.5, a[1]]))}, svg('title', {}, q.nombre)); if (q === p) g.setAttribute('class', 'aqui'); g.onclick = () => q !== p && pano(q) && entrar(q); S.append(g); }
+  const h = svg('path', {class: 'haz'}); S.append(h, svg('circle', {cx: o[0], cy: o[1], r: 1.3})); foco = {h, o}; P.append(S);
+}
+function haz(r, c) { if (!foco) return; const [x, y] = foco.o, R = 11, a = (r - Math.min(c, 150) / 2) * RAD, b = (r + Math.min(c, 150) / 2) * RAD; foco.h.setAttribute('d', `M${x} ${y}L${x + R * Math.cos(a)} ${y - R * Math.sin(a)}A${R} ${R} 0 0 0 ${x + R * Math.cos(b)} ${y - R * Math.sin(b)}Z`); }
+function abrirFicha() {
+  const p = sala.p, m = p.medios[sala.medio], F = $('ficha'), dl = mk('dl'), f = (a, b) => b && dl.append(mk('div', {}, mk('dt', {textContent: a}), mk('dd', {textContent: b}))), per = p.planta.reduce((s, a, i) => s + Math.hypot(a[0] - p.planta.at(i - 1)[0], a[1] - p.planta.at(i - 1)[1]), 0);
+  f('Ambiente', p.id); f('Área', m2(p.area)); f('Perímetro', per.toFixed(2).replace('.', ',') + ' m'); f('Nivel', p.nivel.nombre); f('Módulo', p.modulo);
+  const X = p.contorno_planta.map(a => a[0]), Y = p.contorno_planta.map(a => a[1]), cx = (Math.min(...X) + Math.max(...X)) / 2, cy = (Math.min(...Y) + Math.max(...Y)) / 2, l = tope(24, Math.max((Math.max(...X) - Math.min(...X)) * 1.5, Math.max(...Y) - Math.min(...Y)) * 1.35, 100);   // lado del recorte, en % del alto
+  const C = mk('div', {id: 'f-planta'}); C.style.backgroundImage = `url("${p.nivel.planta}")`; C.style.backgroundSize = `${15000 / l}% ${10000 / l}%`; const pos = (c, v) => tope(0, (c - v / 2) / (100 - v), 1) * 100; C.style.backgroundPosition = `${pos(cx, l / 1.5)}% ${l >= 100 ? 0 : pos(cy, l)}%`;
+  C.setAttribute('role', 'img'); C.setAttribute('aria-label', 'Planta de ' + p.nombre); const nota = m.nota || p.nota;
+  F.replaceChildren(cierra(() => { F.hidden = true; }), mk('h2', {textContent: p.nombre}), dl, ...(nota ? [mk('p', {id: 'f-nota', textContent: nota})] : []), C, mk('p', {id: 'f-pie', textContent: 'Planta a la altura del corte, con el norte hacia arriba. Datos leídos del modelo BIM.'})); F.hidden = false; F.scrollTop = 0; F.querySelector('button').focus();
+}
+function abrirIndice() {
+  const I = $('indice'); I.replaceChildren(cierra(() => { I.hidden = true; }), mk('h2', {textContent: 'Ambientes'}));
+  for (const n of D.niveles) { const L = n.puntos.filter(p => p.medios.length), s = L.reduce((a, p) => a + (p.area || 0), 0); I.append(mk('h3', {}, n === casa ? 'Exteriores' : n.nombre, mk('span', {textContent: s ? m2(s) : ''})), mk('ul', {}, ...L.map(p => mk('li', {}, mk('button', {onclick: e => entrar(p, {})}, p.nombre, mk('span', {textContent: p.area ? m2(p.area) : ''})))))); }
+  if (D.pie) I.append(mk('p', {id: 'f-pie', textContent: D.pie})); I.hidden = false; I.scrollTop = 0; I.querySelector('button').focus();
+}
+$('volver').onclick = () => sala.con ? entrar(sala.p, {rumbo: sala.visores[0].estado().rumbo}) : salir();
+addEventListener('keydown', e => {
+  if (!$('portada').hidden) return; const panel = [$('ficha'), $('indice')].find(x => !x.hidden);
+  if (e.key === 'Escape') { if (panel) panel.hidden = true; else if (sala) $('volver').click(); return; }
+  if (panel || !e.key.startsWith('Arrow') || /VIDEO|SELECT/.test(e.target.tagName)) return;
+  if (sala) sala.visores[0]?.tecla(e.key); else if (nivel === casa && /Left|Right/.test(e.key)) giro.girar(e.key === 'ArrowRight' ? 1 : -1);
+});
+
+/* ---- portada: el vuelo termina justo en el primer cuadro de la casa que gira ---- */
+(async () => {
+  const P = $('portada'), M = P.querySelector('.marco'), [tipo, uno, dos] = location.hash.slice(1).split('/'); ponerMomento('dia');
+  const directo = tipo === 'a' ? buscar(uno) : D.niveles.some(n => n.id === tipo) && tipo !== casa.id;
+  irNivel(directo === true ? tipo : casa.id, uno === 'planta'); const base = (directo ? esperar(2500) : Promise.resolve()).then(() => giro.pedir('dia')), resto = () => base.then(() => { for (const k of G.momentos) giro.pedir(k); }).catch(() => {});
+  if (directo) { P.hidden = true; if (tipo === 'a') entrar(directo, {con: pano(buscar(dos)) ? buscar(dos) : null}); resto(); return; }
+  let v = null; M.append(mk('img', {src: D.portada, alt: '', className: 'on'})); if (D.vuelo && !QUIETO) { v = mk('video', {src: D.vuelo, muted: true, playsInline: true, preload: 'auto'}); v.style.opacity = 0; M.append(v); } encuadrar();
+  let ya = false; const fin = async () => { if (ya) return; ya = true; $('saltar').hidden = true; await Promise.race([base.catch(() => {}), esperar(8000)]); P.classList.add('fuera'); await esperar(950); P.hidden = true; M.replaceChildren(); $('casa').focus?.({preventScroll: true}); resto(); };
+  $('entrar').onclick = async () => { P.classList.add('vuela'); if (!v) return fin(); $('saltar').hidden = false; v.onended = v.onerror = fin; v.onplaying = () => { v.style.opacity = 1; }; try { await v.play(); setTimeout(fin, (v.duration || 4) * 1000 + 3000); } catch { fin(); } }; $('saltar').onclick = fin; $('entrar').focus({preventScroll: true});
+})();
 </script>
 </body>
 </html>
