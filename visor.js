@@ -61,8 +61,8 @@ function Giro(cv, d, {momento, alGirar, avance, libre = () => true, vertical = (
   // cada momento del día: primero la foto que se está viendo y después las demás de grueso a fino (cada 24, 12, 6...), así la casa ya gira mientras llegan.
   const tanda = (k, s = T(k)) => im[s] ||= (() => {
     const L = Array(n).fill(null), p = [], cola = new Set(); for (let j = n; j >= 1; j >>= 1) for (let i = 0; i < n; i += j) cola.add(i); let c = 0, todas;
-    L.uno = (i, fondo) => { cola.delete(i); return p[i] ||= cargar(`giro/${s}${String(i).padStart(2, '0')}.jpg`, Object.assign(new Image(), fondo ? {fetchPriority: 'low'} : {})).then(pintable).then(q => { L[i] = q; avance?.(k, ++c / n); }, () => {}); };
-    L.todas = () => todas ||= Promise.race([L.uno(paso()), pausa(2500)]).then(() => Promise.all(Array.from({length: 4}, async () => { while (cola.size) { if (libre() && !urgentes) await L.uno(cola.values().next().value, true); else await pausa(200); } }))).then(() => { L.fin = true; });
+    L.uno = (i, fondo) => { cola.delete(i); return p[i] ||= cargar(`giro/${s}${String(i).padStart(2, '0')}.jpg${d.marca?.[s] ? '?' + d.marca[s] : ''}`, Object.assign(new Image(), fondo ? {fetchPriority: 'low'} : {})).then(pintable).then(q => { L[i] = q; avance?.(k, ++c / n); }, () => {}); };
+    L.todas = () => todas ||= Promise.race([L.uno(paso()), pausa(2500)]).then(() => Promise.all(Array.from({length: 3}, async () => { while (cola.size) { if (libre() && !urgentes) await L.uno(cola.values().next().value, true); else await pausa(200); } }))).then(() => { L.fin = true; });
     return L; })();
   const cerca = k => { const L = im[T(k)], s = paso(); if (L) for (let j = 0; j <= n >> 1; j++) { const a = (s + j) % n, b = (s - j + n) % n; if (L[a]) return a; if (L[b]) return b; } return -1; };   // la foto ya cargada más próxima al giro actual
   const pon = (k, al) => { const i = cerca(k); if (i < 0) return; x.globalAlpha = al; x.drawImage(im[T(k)][i], 0, 0, cv.width, cv.height); };
