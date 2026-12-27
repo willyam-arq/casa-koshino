@@ -1,8 +1,8 @@
 // Visor 360 (WebGL, sin librerías) y giro de la casa por cuadros. La página (index.html) decide qué mostrar y cuándo.
 const mk = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
-const cargar = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
-const lista = async i => { if (!i.complete) await new Promise(ok => { i.addEventListener('load', ok); i.addEventListener('error', ok); }); await Promise.race([i.decode?.().catch(() => {}), new Promise(r => setTimeout(r, 700))]); };   // foto bajada y lista para dibujar; el límite es porque decode() se queda esperando si la ventana está tapada
-let bajando360 = 0; const con360 = src => { bajando360++; return cargar(src).finally(() => { bajando360--; }); };   // mientras baja una vista 360, las fotos del giro esperan
+const cargar = (src, i = new Image()) => new Promise((ok, no) => { let v = 0; i.onload = () => ok(i); i.onerror = () => { if (++v > 3) no(new Error(src)); else setTimeout(() => { i.src = src; }, 900 * v); }; i.src = src; });   // si el servidor falla, la vuelve a pedir hasta tres veces
+const pintable = i => Promise.race([i.decode?.().catch(() => {}), new Promise(r => setTimeout(r, 700))]).then(() => i);   // lista para dibujar; el límite es porque decode() se queda esperando si la ventana está tapada
+let urgentes = 0; const urgente = (src, i) => { let ya = false; const f = () => { if (!ya) { ya = true; urgentes--; } }; urgentes++; setTimeout(f, 15000); return cargar(src, i).finally(f); };   // lo que el visitante acaba de abrir (un nivel, un render, una 360): mientras baja, las fotos del giro esperan
 const RAD = Math.PI / 180, QUIETO = matchMedia('(prefers-reduced-motion:reduce)').matches, tope = (a, x, b) => Math.max(a, Math.min(b, x));
 
 /* Una vista 360. Rumbos en grados del plano (0 = este, 90 = norte): dos visores con el mismo rumbo miran hacia el mismo lado de la casa. */
@@ -19,7 +19,7 @@ const Visor = (() => {
     gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const P = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(P); gl.vertexAttribPointer(P, 2, gl.FLOAT, false, 0, 0);
     const U = Object.fromEntries('a b m g t k r'.split(' ').map(n => [n, gl.getUniformLocation(pr, n)])), max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const e = {giro: rumbo === null ? 0 : m.rumbo - rumbo, alto, cono: 78, meta: +noche, mezcla: +noche, vivo: true, sola: ocioso && !QUIETO, lista: 0, vg: 0, va: 0};
-    const tex = (n, src) => con360(src).then(i => {
+    const tex = (n, src) => urgente(src).then(i => {
       if (!e.vivo) return; let f = i; if (i.width > max) { f = mk('canvas', {width: max, height: max / 2}); f.getContext('2d').drawImage(i, 0, 0, max, max / 2); }
       gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f);
       for (const [k, w] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, w);
@@ -58,11 +58,11 @@ const Visor = (() => {
 function Giro(cv, d, {momento, alGirar, avance, libre = () => true, vertical = () => false}) {
   const x = cv.getContext('2d'), n = d.pasos, im = {}, e = {pos: 0, vel: 0, k: momento, otro: null, f: 1, sola: false, visible: true, ult: -1}; let px = null;
   const T = k => k + (vertical() ? '_v' : '_'), pausa = ms => new Promise(r => setTimeout(r, ms)), paso = () => ((Math.round(e.pos) % n) + n) % n;
-  // cada momento del día: primero la foto que se está viendo y después las demás de grueso a fino (cada 24, 12, 6...), así la casa ya gira mientras llegan. Si una falla, reintenta
+  // cada momento del día: primero la foto que se está viendo y después las demás de grueso a fino (cada 24, 12, 6...), así la casa ya gira mientras llegan.
   const tanda = (k, s = T(k)) => im[s] ||= (() => {
     const L = Array(n).fill(null), p = [], cola = new Set(); for (let j = n; j >= 1; j >>= 1) for (let i = 0; i < n; i += j) cola.add(i); let c = 0, todas;
-    L.uno = i => { cola.delete(i); return p[i] ||= (async () => { for (let v = 1; v < 5; v++) try { const q = await cargar(`giro/${s}${String(i).padStart(2, '0')}.jpg`); await lista(q); L[i] = q; avance?.(k, ++c / n); return; } catch { if (v < 4) await pausa(1500 * v); } })(); };
-    L.todas = () => todas ||= Promise.race([L.uno(paso()), pausa(2500)]).then(() => Promise.all(Array.from({length: 6}, async () => { while (cola.size) { if (libre() && !bajando360) await L.uno(cola.values().next().value); else await pausa(200); } }))).then(() => { L.fin = true; });
+    L.uno = (i, fondo) => { cola.delete(i); return p[i] ||= cargar(`giro/${s}${String(i).padStart(2, '0')}.jpg`, Object.assign(new Image(), fondo ? {fetchPriority: 'low'} : {})).then(pintable).then(q => { L[i] = q; avance?.(k, ++c / n); }, () => {}); };
+    L.todas = () => todas ||= Promise.race([L.uno(paso()), pausa(2500)]).then(() => Promise.all(Array.from({length: 4}, async () => { while (cola.size) { if (libre() && !urgentes) await L.uno(cola.values().next().value, true); else await pausa(200); } }))).then(() => { L.fin = true; });
     return L; })();
   const cerca = k => { const L = im[T(k)], s = paso(); if (L) for (let j = 0; j <= n >> 1; j++) { const a = (s + j) % n, b = (s - j + n) % n; if (L[a]) return a; if (L[b]) return b; } return -1; };   // la foto ya cargada más próxima al giro actual
   const pon = (k, al) => { const i = cerca(k); if (i < 0) return; x.globalAlpha = al; x.drawImage(im[T(k)][i], 0, 0, cv.width, cv.height); };

@@ -186,8 +186,8 @@ body.comparando #plano,body.comparando #barra{display:none}
 <aside class="fijo" id="mapa" aria-label="Ubicación en el mapa" hidden></aside>
 <div id="espera"></div>
 <section id="portada"><div class="marco" data-r="1.7778"></div><div class="texto"><h1></h1><div id="pie-portada"><div><p id="bajada"></p><p id="credito"></p></div><button id="entrar">Entrar a la casa<i></i></button></div></div><button id="saltar" hidden>Saltar</button></section>
-<script src="datos.js?v=my6905im"></script>
-<script src="visor.js?v=my6905im"></script>
+<script src="datos.js?v=my69cjed"></script>
+<script src="visor.js?v=my69cjed"></script>
 <script>
 const D = window.DATOS, $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg', MOM = {dia: 'Día', tarde: 'Atardecer', noche: 'Noche'};
 const TRAZOS = {pin: '<path d="M12 21s7-6.1 7-11.4a7 7 0 1 0-14 0C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.4"/>', dia: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', tarde: '<path d="M7.5 16a4.5 4.5 0 0 1 9 0M12 4.5v3M3 16h1.5M19.5 16H21M5.6 9.6l1.1 1.1M18.4 9.6l-1.1 1.1M3 20h18"/>', noche: '<path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/>', izq: '<path d="M19 12H5M11 6l-6 6 6 6"/>', der: '<path d="M5 12h14M13 6l6 6-6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', girar: '<path d="M20 11.5a8 8 0 1 0-2.2 6M20 5v6.5h-6.5"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', lista: '<path d="M4 7h16M4 12h16M4 17h10"/>', cubo: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>', planta: '<path d="M4 4h16v16H4zM4 13h7V4M15 20v-7h5"/>', comparar: '<path d="M4 5h16v14H4zM12 3v18"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>', mano: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'};
@@ -254,7 +254,12 @@ const verMomentos = enCasa => { const L = [...$('momentos').children]; for (cons
 /* ---- niveles ---- */
 for (const n of D.niveles) { const b = mk('button', {onclick: () => pedirNivel(n.id)}, n.nombre); b.dataset.n = n.id; $('niveles').append(b); }
 $('titulo').firstElementChild.onclick = () => pedirNivel(casa.id); if (D.ubicacion) $('lugar').append(bt('Ubicación', abrirMapa, undefined, 'pin'));
-function pintarNivel() { for (const i of $('m-nivel').querySelectorAll('img')) i.classList.toggle('on', i.dataset.k === (planta ? 'planta' : momento === 'noche' ? 'noche' : 'imagen')); }
+// la foto que se ve baja primero y su pareja (de noche o de día) después; al cambiar, la anterior se queda hasta que la nueva esté lista
+const bajaNivel = i => i.baja ||= urgente(i.dataset.src, i).catch(() => {}).then(() => pintable(i));
+function pintarNivel() {
+  const I = [...$('m-nivel').querySelectorAll('img')], elige = () => I.find(i => i.dataset.k === (planta ? 'planta' : momento === 'noche' ? 'noche' : 'imagen')) || I[0], i = elige(); if (!i) return Promise.resolve();
+  const pon = () => { if (elige() === i) for (const o of I) o.classList.toggle('on', o === i); }; if (!I.some(o => o.classList.contains('on'))) pon(); return bajaNivel(i).then(pon);
+}
 function fantasma() {
   const de = nivel === casa ? $('casa') : $('m-nivel').querySelector('img.on'); if (!nivel || !de) return null; const M = de.parentElement, F = M.cloneNode(false), c = nivel === casa ? mk('canvas', {width: de.width, height: de.height}) : de.cloneNode(); if (nivel === casa) c.getContext('2d').drawImage(de, 0, 0);
   F.removeAttribute('id'); F.style.zIndex = 1; F.style.pointerEvents = 'none'; F.append(c); $('escena').append(F); return F;
@@ -272,7 +277,7 @@ function irNivel(id, enPlanta = planta, sinFantasma = false) {
   history.replaceState(null, '', '#' + n.id + (planta ? '/planta' : ''));
   let listo = Promise.resolve(); const V2 = !esCasa && alta() ? '_v' : '', clave = n.id + planta + V2; if (!esCasa && M.dataset.v === clave) pintarNivel(); else if (!esCasa) {
     M.dataset.v = clave; M.className = 'marco' + (planta ? ' planta' : '') + (V2 ? ' lleno' : ''); M.dataset.r = V2 ? ALTA.r : planta ? 1.5 : 1.7778; const S = svg('svg', {viewBox: '0 0 100 100', preserveAspectRatio: 'none'}), H = [S];
-    for (const [k, alt] of [['imagen', 'de día, sin techo'], ['noche', 'de noche, sin techo'], ['planta', 'en planta']]) if (n[k] && (k === 'planta') === planta) { const i = mk('img', {src: n[k + V2], alt: n.nombre + ' ' + alt, draggable: false}); i.dataset.k = k; H.unshift(i); }
+    for (const [k, alt] of [['imagen', 'de día, sin techo'], ['noche', 'de noche, sin techo'], ['planta', 'en planta']]) if (n[k] && (k === 'planta') === planta) { const i = mk('img', {fetchPriority: 'high', alt: n.nombre + ' ' + alt, draggable: false}); i.dataset.src = n[k + V2]; i.dataset.k = k; H.unshift(i); }
     for (const p of n.puntos) {
       const c = p[(planta ? 'centro_planta' : 'centro') + V2], ab = e => entrar(p, {}), b = mk('button', {className: 'cota' + (p.corta ? ' corta' : ''), onclick: ab}, p.corta ? p.id : '', mk('b', {textContent: p.nombre}), mk('small', {textContent: m2(p.area)}));
       b.dataset.id = p.id; b.setAttribute('aria-label', `${p.nombre}, ${m2(p.area)}`); b.style.left = c[0] + '%'; b.style.top = c[1] + '%';
@@ -280,7 +285,7 @@ function irNivel(id, enPlanta = planta, sinFantasma = false) {
       const s = v => () => { b.classList.toggle('sobre', v); g.classList.toggle('sobre', v); }; for (const x of [b, g]) { x.onmouseenter = s(true); x.onmouseleave = s(false); } b.onfocus = s(true); b.onblur = s(false);
     }
     M.replaceChildren(...H); encuadrar(); for (const p of n.puntos) { const b = H.find(q => q.dataset?.id === p.id), X = p[(planta ? 'contorno_planta' : 'contorno') + V2].map(a => a[0]); if (planta && !p.corta && innerWidth > 820 && b.offsetWidth > (Math.max(...X) - Math.min(...X)) / 100 * M.clientWidth) { b.classList.add('corta'); b.prepend(p.id); } }
-    pintarNivel(); listo = M.querySelector('img.on')?.decode().catch(() => {});
+    listo = pintarNivel(); listo.then(() => { if (M.dataset.v === clave) for (const i of M.querySelectorAll('img')) bajaNivel(i); });
   }
   if (F) Promise.race([listo, esperar(4000)]).then(() => acaba(F.animate([{opacity: 1}, {opacity: 0}], {duration: 1100, easing: 'ease-in-out', fill: 'forwards'}), 1100)).then(() => F.remove());
   encuadrar(); if (esCasa) { for (const h of hitos) h.w = 0; giro.avisa(); }
@@ -319,7 +324,7 @@ async function entrar(p, {rumbo = null, medio = 0, con = null} = {}) {
   } else if (m.tipo === '360') {
     const v = poner360(p, {enlaces: m.enlaces.map(e => ({...e, nombre: buscar(D.exteriores[e.a] || e.a)?.nombre})).filter(e => e.nombre), ir: (a, r) => entrar(buscar(D.exteriores[a] || a), {rumbo: r}), cuadro: (r, c) => sala === nueva && haz(r, c)}); listo = v.listo;
   } else if (m.tipo === 'video') { const v = mk('video', {src: parado ? m.vertical : m.celular && Math.min(screen.width, screen.height) < 500 ? m.celular : m.src, className: parado ? 'llena' : '', controls: true, loop: true, muted: true, playsInline: true, autoplay: true}); lado().append(v); v.play?.().catch(() => {}); listo = new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); }
-  else { const i = mk('img', {src: m.src, alt: p.nombre + ': ' + m.nombre}); lado().append(i); listo = i.decode(); }
+  else { const i = mk('img', {fetchPriority: 'high', alt: p.nombre + ': ' + m.nombre}); lado().append(i); listo = urgente(m.src, i).then(pintable); }
   if (!con && !parado && m.tipo !== '360') tela.firstChild.append(mk('p', {className: 'gira'}, ic('girar'), 'Gira el celular para verlo en grande'));
   await cambiarVista(nueva, previa, listo); if (sala !== nueva) { cerrarTela(nueva); return; }
   for (const t of [...$('sala').children]) if (t !== tela) { t.remove(); } if (previa) cerrarTela(previa);
@@ -382,13 +387,15 @@ addEventListener('keydown', e => {
 (async () => {
   const P = $('portada'), M = P.querySelector('.marco'), E = D.entrada, [tipo, uno, dos] = location.hash.slice(1).split('/'); ponerMomento('dia');
   const directo = tipo === 'a' ? buscar(uno) : D.niveles.some(n => n.id === tipo) && tipo !== casa.id;
-  irNivel(directo === true ? tipo : casa.id, uno === 'planta'); const resto = async () => { puerta = videoListo; for (const k of G.momentos) await giro.pedir(k); };
+  irNivel(directo === true ? tipo : casa.id, uno === 'planta'); const resto = async () => { puerta = videoListo; await giro.pedir('dia');
+    for (const n of D.niveles) if (n.imagen) await cargar(n['imagen' + (alta() ? '_v' : '')]).catch(() => {});      // después, sin apuro, los niveles; y en computadora los otros momentos del día (en celular bajan al tocarlos, para no gastar datos)
+    if (Math.min(screen.width, screen.height) >= 500) for (const k of G.momentos) await giro.pedir(k); };
   if (directo) { P.hidden = true; if (tipo === 'a') entrar(directo, {con: pano(buscar(dos)) ? buscar(dos) : null}); esperar(2500).then(resto); return; }
   // en una pantalla vertical va el video vertical, que llega con la casa a la misma escala que la primera foto
   let v = null, cual = null, vuela = false, ya = false;
-  const poner = () => { const a = !E ? {portada: D.portada, video: D.vuelo, r: 1.7778} : (parada() && E.vertical) || E.horizontal; if (vuela || a === cual) return; cual = a; M.dataset.r = a.r; M.classList.toggle('lleno', !!E); const i = mk('img', {fetchPriority: 'high', src: a.portada, alt: ''}); if (v) { v.removeAttribute('src'); v.load(); } M.replaceChildren(i); v = null;
+  const poner = () => { const a = !E ? {portada: D.portada, video: D.vuelo, r: 1.7778} : (parada() && E.vertical) || E.horizontal; if (vuela || a === cual) return; cual = a; M.dataset.r = a.r; M.classList.toggle('lleno', !!E); const i = mk('img', {fetchPriority: 'high', alt: ''}), foto = cargar(a.portada, i).catch(() => {}); if (v) { v.removeAttribute('src'); v.load(); } M.replaceChildren(i); v = null;
     if (a.video && !QUIETO) { v = mk('video', {muted: true, playsInline: true, preload: 'auto'}); v.style.opacity = 0; v.dataset.src = a.video; M.append(v); } encuadrar();
-    const u = v; lista(i).then(() => { i.className = 'on'; if (u && !u.src) u.src = a.video; }); };   // primero la foto entera, con un fundido; el video baja después y no le quita velocidad
+    const u = v; foto.then(() => pintable(i)).then(() => { i.className = 'on'; if (u && !u.src) u.src = a.video; }); };   // primero la foto entera, con un fundido; el video baja después y no le quita velocidad
   if (E) P.classList.add('espacio'); if (FUENTES) { $('credito').hidden = false; $('credito').append(...($('credito').textContent ? [mk('br')] : []), FUENTES); } poner(); addEventListener('resize', poner);
   // orden de bajada: la foto de la portada, la primera foto de la casa, el video y, cuando el video ya está entero (o el navegador lo deja para después), las demás fotos del giro
   puerta = () => ya || !v || !!v.error || entero(v) || (!vuela && !!v.src && v.networkState === 1);
