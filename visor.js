@@ -54,25 +54,25 @@ const Visor = (() => {
   return {crear};
 })();
 
-/* La casa girando sobre un lienzo 16:9. alGirar(paso) avisa cada vez que cambia la foto dibujada, para mover las etiquetas. libre() dice si puede usar la conexión: mientras baja el video de entrada, espera. */
-function Giro(cv, d, {momento, alGirar, avance, libre = () => true}) {
+/* La casa girando sobre un lienzo 16:9 o, si vertical() lo dice, con la vuelta de fotos verticales (k_vNN.jpg) para celulares. alGirar(paso) avisa cada vez que cambia la foto dibujada, para mover las etiquetas. libre() dice si puede usar la conexión: mientras baja el video de entrada, espera. */
+function Giro(cv, d, {momento, alGirar, avance, libre = () => true, vertical = () => false}) {
   const x = cv.getContext('2d'), n = d.pasos, im = {}, e = {pos: 0, vel: 0, k: momento, otro: null, f: 1, sola: false, visible: true, ult: -1}; let px = null;
-  const pausa = ms => new Promise(r => setTimeout(r, ms)), paso = () => ((Math.round(e.pos) % n) + n) % n;
+  const T = k => k + (vertical() ? '_v' : '_'), pausa = ms => new Promise(r => setTimeout(r, ms)), paso = () => ((Math.round(e.pos) % n) + n) % n;
   // cada momento del día: primero la foto que se está viendo y después las demás de grueso a fino (cada 24, 12, 6...), así la casa ya gira mientras llegan. Si una falla, reintenta
-  const tanda = k => im[k] ||= (() => {
+  const tanda = (k, s = T(k)) => im[s] ||= (() => {
     const L = Array(n).fill(null), p = [], cola = new Set(); for (let j = n; j >= 1; j >>= 1) for (let i = 0; i < n; i += j) cola.add(i); let c = 0, todas;
-    L.uno = i => { cola.delete(i); return p[i] ||= (async () => { for (let v = 1; v < 5; v++) try { const q = await cargar(`giro/${k}_${String(i).padStart(2, '0')}.jpg`); await lista(q); L[i] = q; avance?.(k, ++c / n); return; } catch { if (v < 4) await pausa(1500 * v); } })(); };
+    L.uno = i => { cola.delete(i); return p[i] ||= (async () => { for (let v = 1; v < 5; v++) try { const q = await cargar(`giro/${s}${String(i).padStart(2, '0')}.jpg`); await lista(q); L[i] = q; avance?.(k, ++c / n); return; } catch { if (v < 4) await pausa(1500 * v); } })(); };
     L.todas = () => todas ||= Promise.race([L.uno(paso()), pausa(2500)]).then(() => Promise.all(Array.from({length: 6}, async () => { while (cola.size) { if (libre() && !bajando360) await L.uno(cola.values().next().value); else await pausa(200); } }))).then(() => { L.fin = true; });
     return L; })();
-  const cerca = k => { const L = im[k], s = paso(); if (L) for (let j = 0; j <= n >> 1; j++) { const a = (s + j) % n, b = (s - j + n) % n; if (L[a]) return a; if (L[b]) return b; } return -1; };   // la foto ya cargada más próxima al giro actual
-  const pon = (k, al) => { const i = cerca(k); if (i < 0) return; x.globalAlpha = al; x.drawImage(im[k][i], 0, 0, cv.width, cv.height); };
+  const cerca = k => { const L = im[T(k)], s = paso(); if (L) for (let j = 0; j <= n >> 1; j++) { const a = (s + j) % n, b = (s - j + n) % n; if (L[a]) return a; if (L[b]) return b; } return -1; };   // la foto ya cargada más próxima al giro actual
+  const pon = (k, al) => { const i = cerca(k); if (i < 0) return; x.globalAlpha = al; x.drawImage(im[T(k)][i], 0, 0, cv.width, cv.height); };
   cv.onpointerdown = p => { cv.setPointerCapture(p.pointerId); px = p.clientX; e.sola = false; e.vel = 0; };
   cv.onpointermove = p => { if (px === null) return; e.vel = -(p.clientX - px) / innerWidth * n * .8; e.pos += e.vel; px = p.clientX; }; cv.onpointerup = cv.onpointercancel = () => { px = null; };
   let antes = performance.now(); (function pinta(t) {
     const dt = Math.min(50, t - antes) || 16; antes = t; requestAnimationFrame(pinta); if (!e.visible) return;
-    const q = Math.min(2, devicePixelRatio), w = Math.min(1600, Math.round(cv.clientWidth * q)), h = Math.round(w * 9 / 16); if (w && cv.width !== w) { cv.width = w; cv.height = h; }
-    if (px === null) { e.pos += e.vel; e.vel *= .93; if (e.sola && im[e.k]?.fin) e.pos += dt * .0022; }
+    const q = Math.min(2, devicePixelRatio), v = vertical(), w = Math.min(v ? 1080 : 1600, Math.round(cv.clientWidth * q)), h = Math.round(v ? w / d.vertical.r : w * 9 / 16); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+    if (px === null) { e.pos += e.vel; e.vel *= .93; if (e.sola && im[T(e.k)]?.fin) e.pos += dt * .0022; }
     e.f = Math.min(1, e.f + dt / 1100); if (e.f < 1 && e.otro) pon(e.otro, 1); pon(e.k, e.f); const c = cerca(e.k), s = c < 0 ? paso() : c; if (s !== e.ult) { e.ult = s; alGirar(s); }
   })(antes);
-  return {pedir: k => tanda(k).todas(), foto: () => tanda(e.k).uno(paso()), avisa: () => { e.ult = -1; }, momento: k => { const L = tanda(k); e.pide = k; L.todas(); return L.uno(paso()).then(() => { if (e.pide === k && e.k !== k) { e.otro = e.k; e.k = k; e.f = 0; } }); }, girar: v => { e.sola = false; e.pos = Math.round(e.pos) + v; }, sola: v => { e.sola = v && !QUIETO; }, visible: v => { e.visible = v; }, volverAlInicio: () => { e.pos = 0; e.vel = 0; }, alInicio(ms) { e.sola = false; e.vel = 0; const a = ((e.pos % n) + n) % n, d = a > n / 2 ? a - n : a; if (Math.abs(d) < .5) { e.pos = 0; return Promise.resolve(); } const t0 = performance.now(), T = ms * Math.max(.45, Math.abs(d) / (n / 2)); return new Promise(ok => { const p = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / T); e.pos = d * (1 - u * u * (3 - 2 * u)); if (u === 1) { clearInterval(p); ok(); } }, 12); }); }, estado: () => ({pos: e.pos, k: e.k, listas: Object.fromEntries(Object.entries(im).map(([k, l]) => [k, l.filter(Boolean).length]))})};
+  return {pedir: k => tanda(k).todas(), foto: () => tanda(e.k).uno(paso()), avisa: () => { e.ult = -1; }, momento: k => { const L = tanda(k); e.pide = k; L.todas(); return L.uno(paso()).then(() => { if (e.pide === k && e.k !== k) { e.otro = e.k; e.k = k; e.f = 0; } }); }, girar: v => { e.sola = false; e.pos = Math.round(e.pos) + v; }, sola: v => { e.sola = v && !QUIETO; }, visible: v => { e.visible = v; }, volverAlInicio: () => { e.pos = 0; e.vel = 0; }, alInicio(ms) { e.sola = false; e.vel = 0; const a = ((e.pos % n) + n) % n, d = a > n / 2 ? a - n : a; if (Math.abs(d) < .5) { e.pos = 0; return Promise.resolve(); } const t0 = performance.now(), T = ms * Math.max(.45, Math.abs(d) / (n / 2)); return new Promise(ok => { const p = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / T); e.pos = d * (1 - u * u * (3 - 2 * u)); if (u === 1) { clearInterval(p); ok(); } }, 12); }); }, estado: () => ({pos: e.pos, k: e.k, vertical: vertical(), listas: Object.fromEntries(d.momentos.map(k => [k, (im[T(k)] || []).filter(Boolean).length]))})};
 }
