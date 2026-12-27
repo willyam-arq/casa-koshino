@@ -70,7 +70,7 @@ function Giro(cv, d, {momento, alGirar, avance, libre = () => true, vertical = (
   cv.onpointermove = p => { if (px === null) return; e.vel = -(p.clientX - px) / innerWidth * n * .8; e.pos += e.vel; px = p.clientX; }; cv.onpointerup = cv.onpointercancel = () => { px = null; };
   let antes = performance.now(); (function pinta(t) {
     const dt = Math.min(50, t - antes) || 16; antes = t; requestAnimationFrame(pinta); if (!e.visible) return;
-    const q = Math.min(2, devicePixelRatio), v = vertical(), w = Math.min(v ? 1080 : 1600, Math.round(cv.clientWidth * q)), h = Math.round(v ? w / d.vertical.r : w * 9 / 16); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+    const q = Math.min(2, devicePixelRatio), v = vertical(), w = Math.min(v ? 1080 : 1920, Math.round(cv.clientWidth * q)), h = Math.round(v ? w / d.vertical.r : w * 9 / 16); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
     if (px === null) { e.pos += e.vel; e.vel *= .93; if (e.sola && im[T(e.k)]?.fin) e.pos += dt * .0022; }
     e.f = Math.min(1, e.f + dt / 1100); if (e.f < 1 && e.otro) pon(e.otro, 1); pon(e.k, e.f); const c = cerca(e.k), s = c < 0 ? paso() : c; if (s !== e.ult) { e.ult = s; alGirar(s); }
   })(antes);
